@@ -76,4 +76,4 @@ diagrams in Mermaid, file them into folders, attach files, jot and sort ideas on
 the Ideas sheet and search open and archived work. It never closes or deletes
 anything: it says a task is done and the person confirms it in the app.
 
-More in the [documentation](https://www.tisty.app/docs/assistants-and-mcp/).
+More in the [documentation](https://www.tisty.app/docs/agents-and-mcp/).

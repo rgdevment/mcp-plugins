@@ -35,7 +35,7 @@ In Cursor, from the [Cursor Directory](https://cursor.directory/plugins).
 ## What it needs
 
 The Tisty app, installed and opened once. Its door for assistants comes open on
-its own, and Settings › Assistants closes it. The plugin finds it by itself: the
+its own, and Settings › Agents closes it. The plugin finds it by itself: the
 Microsoft Store copy, the Windows installer's, `/Applications` on a Mac,
 Homebrew or your PATH, and uses the newest when there are several. It talks to
 the app's own MCP server, so what your assistant writes always matches the
@@ -55,13 +55,16 @@ of its `tisty` command.
 
 From 1.4.0 the plugin also brings Tisty's hooks to Claude Code, and the Gemini
 CLI extension brings them to Gemini CLI. When a session starts, your agent gets
-the tasks it left open and what moved, in about 2,000 characters. When a turn
-edited files and wrote nothing in Tisty, the turn is handed back once: if that
-was work on a task, it ticks what it finished and, if it is done, says so with
-the proof. They need a Tisty whose command line has `tisty hook`; with an older
-one they stay silent.
-Tisty's Settings › Assistants adds the same hooks to Cursor and GitHub Copilot,
-and its switch **Remind it when a turn starts and ends** turns them off.
+the tasks it left open and what moved, in about 2,000 characters. Before it
+writes a prose note outside a repository, it is asked once whether that belongs
+in Tisty. When a turn edited files and wrote nothing in Tisty, or pushed a
+branch, opened or merged a pull request, or ticked every step without saying the
+task done, the turn is handed back once so it records what moved with the proof.
+They need a Tisty whose command line has `tisty hook`; with an older one they
+stay silent.
+Tisty's Settings › Agents adds the same hooks to Cursor, GitHub Copilot, Codex
+and Antigravity, and its switch **Remind it when a turn starts and ends** turns
+them off.
 
 ## Skills
 
@@ -86,13 +89,13 @@ server by command, such as VS Code:
 }
 ```
 
-Use this plugin or Tisty's Settings › Assistants, not both, so the assistant
+Use this plugin or Tisty's Settings › Agents, not both, so the assistant
 does not run Tisty's server twice. The chat on claude.ai cannot reach servers
 on your computer; Claude Code and Claude Desktop can.
 
 ## Learn more
 
-- [Assistants and MCP](https://www.tisty.app/docs/assistants-and-mcp/)
+- [Agents and MCP](https://www.tisty.app/docs/agents-and-mcp/)
 - [What an assistant may do](https://www.tisty.app/docs/mcp-permissions/)
 - [MCP tools](https://www.tisty.app/docs/mcp-tools/)
 - [Privacy](https://www.tisty.app/privacy/)

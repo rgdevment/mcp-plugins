@@ -1750,7 +1750,7 @@
         "packageName": "tisty-mcp",
         "setupSteps": [
           "Install Tisty: from the Microsoft Store or `winget install rgdevment.Tisty` on Windows, or `brew tap rgdevment/tap && brew trust rgdevment/tap && brew install --cask tisty` on macOS.",
-          "Open Tisty once. Settings › Assistants keeps the door for assistants open or closed."
+          "Open Tisty once. Settings › Agents keeps the door for assistants open or closed."
         ]
       },
       "systemDependencies": [

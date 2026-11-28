@@ -61,26 +61,36 @@ function commands(file) {
 
 test("the Claude Code plugin runs the hook for each moment", () => {
   const all = commands("plugins/tisty/hooks/hooks.json");
-  for (const moment of ["start", "tool", "shell", "stop"]) {
+  for (const moment of ["start", "before", "tool", "shell", "stop"]) {
     assert.ok(all.includes(`node "\${CLAUDE_PLUGIN_ROOT}/server/hook.mjs" claude-code ${moment}`), moment);
   }
 });
 
 test("the Gemini CLI extension runs the hook for each moment from its own folder", () => {
   const all = commands("hooks/hooks.json");
-  for (const moment of ["start", "tool", "shell", "stop"]) {
+  for (const moment of ["start", "before", "tool", "shell", "stop"]) {
     assert.ok(
-      all.includes(`node '\${extensionPath}\${/}plugins\${/}tisty\${/}server\${/}hook.mjs' gemini-cli ${moment}`),
+      all.includes(`node "\${extensionPath}\${/}plugins\${/}tisty\${/}server\${/}hook.mjs" gemini-cli ${moment}`),
       moment,
     );
   }
 });
 
-function matchers(file, event) {
+function matchers(file, event, moment = "shell") {
   return read(file).hooks[event]
-    .filter((group) => group.hooks.some((one) => one.command.endsWith(" shell")))
+    .filter((group) => group.hooks.some((one) => one.command.endsWith(` ${moment}`)))
     .map((group) => group.matcher);
 }
+
+test("the before moment is run before creating files or running commands by Claude Code and Gemini CLI", () => {
+  assert.deepEqual(
+    matchers("plugins/tisty/hooks/hooks.json", "PreToolUse", "before"),
+    ["^(Write|Bash|PowerShell|mcp__ccd_session__start_session)$"],
+  );
+  assert.deepEqual(matchers("hooks/hooks.json", "BeforeTool", "before"), ["^(write_file|run_shell_command)$"]);
+  const gemini = read("hooks/hooks.json").hooks.BeforeTool.flatMap((group) => group.hooks);
+  assert.ok(gemini.some((one) => one.name === "tisty-before"));
+});
 
 test("the shell moment is run after a shell command by Claude Code and by Gemini CLI", () => {
   assert.deepEqual(matchers("plugins/tisty/hooks/hooks.json", "PostToolUse"), ["^(Bash|PowerShell)$"]);
@@ -89,11 +99,12 @@ test("the shell moment is run after a shell command by Claude Code and by Gemini
   assert.ok(gemini.some((one) => one.name === "tisty-shell"));
 });
 
-test("the hook hands the shell moment to Tisty and still drops one it does not know", async () => {
+test("the hook hands known moments to Tisty and still drops one it does not know", async () => {
   const dir = mkdtempSync(join(tmpdir(), "tisty-hook-"));
   const stub = join(dir, "stub.cjs");
   writeFileSync(stub, 'if (require("path").basename(process.argv[1]) === "hook") { process.stdout.write(["hook", ...process.argv.slice(2)].join(" ")); process.exit(0); }');
   const env = { TISTY_PATH: process.execPath, NODE_OPTIONS: `--require ${JSON.stringify(stub)}` };
+  assert.equal((await ran(["claude-code", "before"], env)).said, "hook claude-code before");
   assert.equal((await ran(["claude-code", "shell"], env)).said, "hook claude-code shell");
   assert.equal((await ran(["claude-code", "later"], env)).said, "");
 });
