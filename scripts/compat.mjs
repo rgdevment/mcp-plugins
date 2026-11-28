@@ -2,7 +2,20 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-const NAMED = {
+const NAMED_V2 = {
+  workspace_guide: ["kind", "topic"],
+  workspace_catch_up: ["since"],
+  workspace_read: ["task", "doc", "view", "section", "print", "version", "links"],
+  workspace_search: ["query", "doc", "part_of", "folder", "list", "mode"],
+  task_create: ["for", "title", "steps", "parts"],
+  task_edit_steps: ["action", "task", "steps", "state", "to_person"],
+  task_note: ["action", "task", "body"],
+  task_resolve: ["task", "outcome", "body", "branch", "pr"],
+  doc_create: ["body", "folder"],
+  doc_edit: ["doc", "mode", "content", "print", "person_asked"],
+  doc_annotate: ["action", "docs", "reason", "instead", "summary", "notes"],
+};
+const NAMED_LEGACY = {
   rules: ["topic"],
   catch_up: ["since"],
   read: ["task", "doc", "section", "marks", "print", "versions", "version"],
@@ -64,9 +77,10 @@ server.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/in
 const listed = await ask(2, "tools/list");
 if (listed.error) fail(`tools/list failed: ${listed.error.message}`);
 const tools = new Map(listed.result.tools.map((tool) => [tool.name, tool]));
-const missing = Object.keys(NAMED).filter((name) => !tools.has(name));
+const named = tools.has("workspace_catch_up") ? NAMED_V2 : NAMED_LEGACY;
+const missing = Object.keys(named).filter((name) => !tools.has(name));
 if (missing.length) fail(`the plugin's docs name tools this Tisty no longer has: ${missing.join(", ")}`);
-const missingArguments = Object.entries(NAMED).flatMap(([name, args]) => {
+const missingArguments = Object.entries(named).flatMap(([name, args]) => {
   const properties = tools.get(name).inputSchema?.properties ?? {};
   return args.filter((arg) => !(arg in properties)).map((arg) => `${name}.${arg}`);
 });
