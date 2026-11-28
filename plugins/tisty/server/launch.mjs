@@ -54,11 +54,12 @@ export function places({
     ];
   } else {
     // Tisty has no Linux build; inside WSL the Windows install is the one to reach.
-    const local = windowsLocal ?? (env.WSL_DISTRO_NAME ? wslLocalAppData() : undefined);
+    const local = windowsLocal ?? (env.WSL_DISTRO_NAME ? wslLocalAppData(env) : undefined);
     if (local) {
+      // Under WSL interop the installer's binary runs directly, whereas the Store execution alias can fail with EACCES.
       found = [
-        path.posix.join(local, "Microsoft", "WindowsApps", "tisty.exe"),
         path.posix.join(local, "Programs", "Tisty", "tisty.exe"),
+        path.posix.join(local, "Microsoft", "WindowsApps", "tisty.exe"),
       ];
     }
     found.push(...onPath("tisty"), ...onPath("tisty.exe"));
@@ -66,7 +67,11 @@ export function places({
   return [...new Set(found)];
 }
 
-function wslLocalAppData() {
+function wslLocalAppData(env) {
+  for (const dir of (env.PATH ?? "").split(":")) {
+    const match = /^(\/mnt\/[a-zA-Z]\/Users\/[^/]+\/AppData\/Local)(?:\/|$)/i.exec(dir);
+    if (match) return match[1];
+  }
   const asked = spawnSync("cmd.exe", ["/d", "/c", "echo %LOCALAPPDATA%"], { encoding: "utf8", timeout: 5000 });
   const windows = asked.stdout?.trim();
   if (asked.status !== 0 || !windows || windows.includes("%")) return undefined;

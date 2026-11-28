@@ -43,8 +43,20 @@ test("macOS looks in Applications and Homebrew before the PATH", () => {
 test("WSL reaches the Windows install", () => {
   const found = places({ env: { PATH: "" }, platform: "linux", windowsLocal: "/mnt/c/Users/a/AppData/Local" });
   assert.deepEqual(found, [
-    "/mnt/c/Users/a/AppData/Local/Microsoft/WindowsApps/tisty.exe",
     "/mnt/c/Users/a/AppData/Local/Programs/Tisty/tisty.exe",
+    "/mnt/c/Users/a/AppData/Local/Microsoft/WindowsApps/tisty.exe",
+  ]);
+});
+
+test("WSL reads the Windows user folder from PATH without spawning cmd.exe", () => {
+  const found = places({
+    env: { WSL_DISTRO_NAME: "Ubuntu", PATH: "/usr/bin:/mnt/c/Users/Alice/AppData/Local/Programs/Tisty" },
+    platform: "linux",
+    exists: () => false,
+  });
+  assert.deepEqual(found, [
+    "/mnt/c/Users/Alice/AppData/Local/Programs/Tisty/tisty.exe",
+    "/mnt/c/Users/Alice/AppData/Local/Microsoft/WindowsApps/tisty.exe",
   ]);
 });
 

@@ -60,7 +60,7 @@ it goes. Nothing stays buried in a chat: every stage lands in Tisty, on your
 computer, where you can follow it as it happens and audit it later. When it says
 a task is done, you are the one who closes it.
 
-![No more blank chats, open the MCP door: Settings › Assistants in Tisty connects the assistants on this computer through MCP, so your agent asks where were we? and opens the task it was on](docs/tisty-agent.png)
+![No more blank chats, open the MCP door: Settings › Agents in Tisty connects the assistants on this computer through MCP, so your agent asks where were we? and opens the task it was on](docs/tisty-agent.png)
 
 **Requires the Tisty app and Node.js.** A small launcher finds the Tisty
 installed on your computer and starts its own MCP server, so the server always
@@ -75,14 +75,14 @@ launcher from npm: `npx -y tisty-mcp`. More in the [plugin's readme](plugins/tis
 | Every way | [Installation guide](https://www.tisty.app/docs/installation/) |
 
 If your assistant does not see Tisty's tools, restart it after installing Tisty.
-Connect Tisty either with this plugin or from Tisty's Settings › Assistants, not
+Connect Tisty either with this plugin or from Tisty's Settings › Agents, not
 both, so the assistant does not run Tisty's server twice.
 
 | Learn more | |
 | --- | --- |
 | Website | <https://www.tisty.app/> |
 | Documentation | <https://www.tisty.app/docs/> |
-| Assistants and MCP | <https://www.tisty.app/docs/assistants-and-mcp/> |
+| Agents and MCP | <https://www.tisty.app/docs/agents-and-mcp/> |
 | What an assistant may do | <https://www.tisty.app/docs/mcp-permissions/> |
 | MCP tools | <https://www.tisty.app/docs/mcp-tools/> |
 | Writing in Tisty | <https://markdown.tisty.app> |

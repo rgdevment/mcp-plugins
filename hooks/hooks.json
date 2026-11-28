@@ -7,8 +7,21 @@
           {
             "name": "tisty-start",
             "type": "command",
-            "command": "node '${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs' gemini-cli start",
+            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli start",
             "timeout": 15000
+          }
+        ]
+      }
+    ],
+    "BeforeTool": [
+      {
+        "matcher": "^(write_file|run_shell_command)$",
+        "hooks": [
+          {
+            "name": "tisty-before",
+            "type": "command",
+            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli before",
+            "timeout": 3000
           }
         ]
       }
@@ -20,7 +33,7 @@
           {
             "name": "tisty-tool",
             "type": "command",
-            "command": "node '${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs' gemini-cli tool",
+            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli tool",
             "timeout": 5000
           }
         ]
@@ -31,7 +44,7 @@
           {
             "name": "tisty-tool",
             "type": "command",
-            "command": "node '${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs' gemini-cli tool",
+            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli tool",
             "timeout": 5000
           }
         ]
@@ -42,7 +55,7 @@
           {
             "name": "tisty-shell",
             "type": "command",
-            "command": "node '${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs' gemini-cli shell",
+            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli shell",
             "timeout": 5000
           }
         ]
@@ -54,7 +67,7 @@
           {
             "name": "tisty-stop",
             "type": "command",
-            "command": "node '${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs' gemini-cli stop",
+            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli stop",
             "timeout": 5000
           }
         ]
