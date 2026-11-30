@@ -4,7 +4,9 @@ on:
   pull_request:
     paths:
       - "plugins/**"
+      - "hooks/**"
       - "scripts/compat.mjs"
+      - "scripts/hooks.mjs"
       - "scripts/listing.mjs"
       - "listings/tisty.json"
       - "scripts/build-tisty.sh"
@@ -39,6 +41,10 @@ jobs:
         env:
           TISTY: ${{ steps.build.outputs.tisty }}
         run: node scripts/compat.mjs "$TISTY"
+      - name: The plugin's hooks are the ones Tisty prints
+        env:
+          TISTY: ${{ steps.build.outputs.tisty }}
+        run: node scripts/hooks.mjs "$TISTY"
 
   registry-words:
     runs-on: ubuntu-24.04
