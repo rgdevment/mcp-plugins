@@ -56,7 +56,6 @@ export function places({
     // Tisty has no Linux build; inside WSL the Windows install is the one to reach.
     const local = windowsLocal ?? (env.WSL_DISTRO_NAME ? wslLocalAppData(env) : undefined);
     if (local) {
-      // Under WSL interop the installer's binary runs directly, whereas the Store execution alias can fail with EACCES.
       found = [
         path.posix.join(local, "Programs", "Tisty", "tisty.exe"),
         path.posix.join(local, "Microsoft", "WindowsApps", "tisty.exe"),

@@ -2,6 +2,8 @@
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
+import { MINIMUM_TISTY, SKILLS } from "./skills.mjs";
+
 const NAMED_V2 = {
   workspace_guide: ["kind", "topic"],
   workspace_catch_up: ["since"],
@@ -29,7 +31,7 @@ const NAMED_LEGACY = {
   edit_doc: [],
   flag_doc: ["reason", "instead"],
 };
-const PROMPTS = ["consolidate"];
+const PROMPTS = ["tidy"];
 const [tisty] = process.argv.slice(2);
 if (!tisty) {
   console.error("usage: node scripts/compat.mjs <path-to-tisty>");
@@ -92,6 +94,18 @@ const prompts = new Set((offered.result?.prompts ?? []).map((prompt) => prompt.n
 const missingPrompts = PROMPTS.filter((name) => !prompts.has(name));
 if (missingPrompts.length) fail(`the plugin's docs name prompts this Tisty no longer offers: ${missingPrompts.join(", ")}`);
 
-console.log(`${hello.result.serverInfo?.name} ${hello.result.serverInfo?.version}: ${tools.size} tools and ${prompts.size} prompts, all the named ones present`);
+const noRecipe = [];
+for (const [index, skill] of SKILLS.entries()) {
+  const guided = await ask(10 + index, "tools/call", {
+    name: "workspace_guide",
+    arguments: { kind: "rules", topic: skill.topic },
+  });
+  if (guided.error) fail(`workspace_guide with topic ${skill.topic} failed: ${guided.error.message}`);
+  const text = guided.result?.content?.[0]?.text ?? "";
+  if (!text.startsWith(skill.heading)) noRecipe.push(`${skill.name} → ${skill.topic}`);
+}
+if (noRecipe.length) fail(`the skills point to recipes this Tisty does not have (they need Tisty ${MINIMUM_TISTY}): ${noRecipe.join(", ")}`);
+
+console.log(`${hello.result.serverInfo?.name} ${hello.result.serverInfo?.version}: ${tools.size} tools, ${prompts.size} prompts and ${SKILLS.length} recipes, all the named ones present`);
 server.kill();
 process.exit(0);

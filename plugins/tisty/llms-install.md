@@ -52,7 +52,7 @@ server's tools. Tisty's 15 tools include `workspace_guide`, `workspace_search`,
 `kind: "rules"`: it answers with the basics of working in Tisty. If the only
 tool is `install_tisty`, the launcher did not find Tisty: call it and pass its
 steps on to the person. If `workspace_search` is not among the tools, Tisty is
-older than 1.52: work with the tools it lists, and updating Tisty brings the
+older than 1.51.1: work with the tools it lists, and updating Tisty brings the
 15-tool surface.
 
 If every call is refused, the person closed Tisty's door to assistants: they
