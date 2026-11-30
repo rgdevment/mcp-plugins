@@ -1,76 +1,76 @@
 {
   "hooks": {
-    "SessionStart": [
+    "AfterAgent": [
       {
-        "matcher": "*",
         "hooks": [
           {
-            "name": "tisty-start",
-            "type": "command",
-            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli start",
-            "timeout": 15000
-          }
-        ]
-      }
-    ],
-    "BeforeTool": [
-      {
-        "matcher": "^(write_file|run_shell_command)$",
-        "hooks": [
-          {
-            "name": "tisty-before",
-            "type": "command",
-            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli before",
-            "timeout": 3000
+            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli stop",
+            "name": "tisty-stop",
+            "timeout": 5000,
+            "type": "command"
           }
         ]
       }
     ],
     "AfterTool": [
       {
-        "matcher": "^(write_file|replace)$",
         "hooks": [
           {
-            "name": "tisty-tool",
-            "type": "command",
             "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli tool",
-            "timeout": 5000
+            "name": "tisty-tool",
+            "timeout": 5000,
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "^(write_file|replace)$"
       },
       {
-        "matcher": "^mcp_tisty_",
         "hooks": [
           {
-            "name": "tisty-tool",
-            "type": "command",
             "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli tool",
-            "timeout": 5000
+            "name": "tisty-tool",
+            "timeout": 5000,
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "^mcp_tisty_"
       },
       {
-        "matcher": "^run_shell_command$",
         "hooks": [
           {
-            "name": "tisty-shell",
-            "type": "command",
             "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli shell",
-            "timeout": 5000
+            "name": "tisty-shell",
+            "timeout": 5000,
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "^run_shell_command$"
       }
     ],
-    "AfterAgent": [
+    "BeforeTool": [
       {
         "hooks": [
           {
-            "name": "tisty-stop",
-            "type": "command",
-            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli stop",
-            "timeout": 5000
+            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli before",
+            "name": "tisty-before",
+            "timeout": 3000,
+            "type": "command"
           }
-        ]
+        ],
+        "matcher": "^(write_file|run_shell_command)$"
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "command": "node \"${extensionPath}${/}plugins${/}tisty${/}server${/}hook.mjs\" gemini-cli start",
+            "name": "tisty-start",
+            "timeout": 15000,
+            "type": "command"
+          }
+        ],
+        "matcher": "*"
       }
     ]
   }
