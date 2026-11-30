@@ -68,13 +68,20 @@ them off.
 
 ## Skills
 
-The `tisty` skill tells your assistant when to reach for Tisty and how to pick
-work up where it left off. `next-agent` helps it write what
-the next agent will read again: a long document, a task's state, an
-assistant's file kept in Tisty. `consolidate` goes over what Tisty keeps —
-stale agent notes, links that lead nowhere, task states out of date — and
-fixes only what you pick, deleting nothing. Claude Code and Cursor load all
-three; the Gemini CLI extension reads the `tisty` skill as its context.
+Three short skills tell your assistant when to reach for Tisty, and each sends
+it to a recipe Tisty itself serves, so they never fall behind the app:
+
+- `tisty`, when work of several steps starts or something will be read later:
+  the work becomes one task with its steps, linked to its documents; a recipe
+  or a reference becomes a document, and an idea goes on the Ideas sheet.
+- `tisty-catch-up`, for «where were we?» or «what's on today?»: it only reads.
+- `tisty-handoff`, for «leave it ready»: the next session finds where things
+  stand in a task, never in a loose file.
+
+The recipes come with Tisty 1.52.0; an older Tisty answers with its general
+rules instead. Claude Code and Cursor load all three; the Gemini CLI extension
+reads the `tisty` skill as its context. To tidy what Tisty keeps, ask for the
+`tidy` prompt (before Tisty 1.52, `consolidate`).
 
 ## Any other assistant
 
@@ -102,6 +109,4 @@ on your computer; Claude Code and Claude Desktop can.
 - [Issues with the plugin](https://github.com/rgdevment/mcp-plugins/issues),
   [issues with Tisty](https://github.com/rgdevment/Tisty/issues)
 
-Apache-2.0. Tisty itself is AGPL-3.0. `next-agent` adapts
-Matt Pocock's [`writing-for-agents`](https://github.com/mattpocock/skills),
-under the MIT license that comes with it.
+Apache-2.0. Tisty itself is AGPL-3.0.
