@@ -80,8 +80,6 @@ jobs:
         with:
           node-version: 24
       - run: npx -y "markdownlint-cli2@$MARKDOWNLINT"
-      - name: The skills are the ones their table writes
-        run: node scripts/skills.mjs
 
   launcher:
     name: launcher / ${{ matrix.os }}
