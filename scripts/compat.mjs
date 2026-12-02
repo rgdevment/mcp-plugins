@@ -1,8 +1,8 @@
-// The skills and Cline's guide name Tisty tools and prompts; this asks a real Tisty server that they still exist and tools take the arguments named.
+// The plugin's docs and Cline's guide name Tisty tools and prompts; this asks a real Tisty server that they still exist and tools take the arguments named.
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-import { MINIMUM_TISTY, SKILLS } from "./skills.mjs";
+const MINIMUM_TISTY = "1.52.0";
 
 const NAMED_V2 = {
   workspace_guide: ["kind", "topic"],
@@ -94,18 +94,17 @@ const prompts = new Set((offered.result?.prompts ?? []).map((prompt) => prompt.n
 const missingPrompts = PROMPTS.filter((name) => !prompts.has(name));
 if (missingPrompts.length) fail(`the plugin's docs name prompts this Tisty no longer offers: ${missingPrompts.join(", ")}`);
 
-const noRecipe = [];
-for (const [index, skill] of SKILLS.entries()) {
-  const guided = await ask(10 + index, "tools/call", {
-    name: "workspace_guide",
-    arguments: { kind: "rules", topic: skill.topic },
-  });
-  if (guided.error) fail(`workspace_guide with topic ${skill.topic} failed: ${guided.error.message}`);
-  const text = guided.result?.content?.[0]?.text ?? "";
-  if (!text.startsWith(skill.heading)) noRecipe.push(`${skill.name} → ${skill.topic}`);
+const version = hello.result.serverInfo?.version ?? "";
+const parts = (text) => text.split(/[.-]/).slice(0, 3).map(Number);
+const older = (a, b) => {
+  const [x, y] = [parts(a), parts(b)];
+  for (let at = 0; at < 3; at++) if (x[at] !== y[at]) return x[at] < y[at];
+  return false;
+};
+if (!/^\d+\.\d+\.\d+/.test(version) || older(version, MINIMUM_TISTY)) {
+  fail(`Tisty ${version || "of no version"} writes no skills for Claude Code while the plugin is installed; the plugin needs Tisty ${MINIMUM_TISTY}`);
 }
-if (noRecipe.length) fail(`the skills point to recipes this Tisty does not have (they need Tisty ${MINIMUM_TISTY}): ${noRecipe.join(", ")}`);
 
-console.log(`${hello.result.serverInfo?.name} ${hello.result.serverInfo?.version}: ${tools.size} tools, ${prompts.size} prompts and ${SKILLS.length} recipes, all the named ones present`);
+console.log(`${hello.result.serverInfo?.name} ${version}: ${tools.size} tools and ${prompts.size} prompts, all the named ones present`);
 server.kill();
 process.exit(0);

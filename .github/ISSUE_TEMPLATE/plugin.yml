@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Only for the plugin itself: the marketplace, installing, the MCP config or the skill. A problem with the app goes in the app's own issues.
+        Only for the plugin itself: the marketplace, installing, the MCP config or the launcher. A skill comes with its app, so a problem with one, or with the app, goes in the app's own issues.
   - type: dropdown
     id: plugin
     attributes:
