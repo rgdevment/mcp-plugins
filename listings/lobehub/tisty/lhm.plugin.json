@@ -84,9 +84,20 @@
       ]
     },
     {
-      "name": "consolidate",
+      "name": "tidy",
       "title": "Go over what Tisty keeps and propose fixes",
       "description": "Find stale agent notes, links that lead nowhere and cards out of date, propose the fixes, and make only those I agree to; nothing is deleted.",
+      "arguments": [
+        {
+          "name": "subject",
+          "description": "A folder, a list or a subject to go over; left out, all of it, a folder or list at a time"
+        }
+      ]
+    },
+    {
+      "name": "consolidate",
+      "title": "Tidy, by its old name",
+      "description": "Moved to `tidy`, which does the same pass.",
       "arguments": [
         {
           "name": "subject",
@@ -386,7 +397,7 @@
             "type": "string"
           },
           "topic": {
-            "description": "Topic slug or \"all\" (omit for index). Rules: tasks|documents|tidying|ideas|all",
+            "description": "Topic or \"all\"; omit for index. Rules: tasks|documents|tidying|ideas; recipes: plan|catch-up|handoff|tidy",
             "type": "string"
           }
         },
@@ -862,7 +873,7 @@
     {
       "name": "task_note",
       "title": "Add or reword a task journal note",
-      "description": "Add a dated entry to an open task's journal (decisions, blockers, ruled-out paths; <=4,000 chars) or reword an existing note by ID. Long drafts/tables belong on the task page via `doc_edit`. For doc callouts use `doc_edit` with `[!NOTE]`.",
+      "description": "Add a dated entry to an open task's journal (decisions, blockers, ruled-out paths; <=4,000 chars) or reword one by ID. Progress goes in `task_edit_steps` `state`; long drafts and tables on the task page via `doc_edit`.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -998,12 +1009,12 @@
     {
       "name": "doc_edit",
       "title": "Edit, append, compact, or restore a doc",
-      "description": "Modify or undo changes to an existing doc or task page. Prefer `patch` (`old` or `section`/`from`+`to`+`print`) over `rewrite`. `append` adds chronologically, under `under`, or to assistant notes (task ID) / Diary. `digest_task_notes` compacts assistant notes (<=6,000 chars).",
+      "description": "Change or undo an existing doc or task page; tables via `doc_edit_table`, task logs via `task_note`. Prefer `patch` (`old` or `section`/`from`+`to`+`print`) over `rewrite`. `append` adds at the end, under `under`, or to assistant notes (task ID)/Diary.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "content": {
-            "description": "New text for `patch` (\"\" deletes), `append`, `rewrite`, `compact`, `digest_task_notes`",
+            "description": "New text for every mode but `restore` (\"\" deletes in `patch`; <=6,000 for `digest_task_notes`)",
             "type": "string"
           },
           "doc": {
@@ -1015,7 +1026,7 @@
             "type": "boolean"
           },
           "even_if_more": {
-            "description": "For `restore`: revert past newer edits after inspecting them",
+            "description": "For `restore`: also undo newer edits, once read",
             "type": "boolean"
           },
           "from": {
@@ -1027,7 +1038,7 @@
             "type": "boolean"
           },
           "mode": {
-            "description": "Edit operation",
+            "description": "`digest_task_notes` compacts assistant notes",
             "enum": [
               "patch",
               "append",
@@ -1043,7 +1054,7 @@
             "type": "string"
           },
           "person_asked": {
-            "description": "For `compact`: user explicitly asked to compact a doc they began",
+            "description": "For `compact`: the person asked, on a doc they began",
             "type": "boolean"
           },
           "print": {
@@ -1083,7 +1094,7 @@
     {
       "name": "doc_edit_table",
       "title": "Edit a document table by row/column",
-      "description": "Mutate one table in a doc or task page structurally (never raw Markdown). Inspect columns and types first via `workspace_read(view=\"table\")`. Rows match by 1-based index or first cell; columns by 1-based index or title.",
+      "description": "Change one table in a doc or task page by rows and columns, never its raw Markdown. Use it for tables instead of `doc_edit`; read it first via `workspace_read(view=\"table\")`. Returns its columns, rows, cells breaking a column type, and new `print`.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1110,7 +1121,7 @@
                 "type": "string"
               }
             ],
-            "description": "For `set`/`sort`/`set_type`/`rename_column`/`remove_column`: 1-based index or header"
+            "description": "1-based index or header (`set`, `sort` and column actions)"
           },
           "doc": {
             "description": "Document ID or task-page filename",
@@ -1419,9 +1430,9 @@
       }
     }
   ],
-  "version": "1.51.2",
+  "version": "1.52.0",
   "category": "productivity",
-  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.51.2/assets/icons/tisty-512.png",
+  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.52.0/assets/icons/tisty-512.png",
   "tags": [
     "memory",
     "agent-memory",
