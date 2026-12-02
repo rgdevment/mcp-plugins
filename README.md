@@ -4,8 +4,9 @@
 
 Plugins that connect assistants to apps by
 [rgdevment](https://github.com/rgdevment). Each plugin brings an app's MCP
-server and a skill that teaches the assistant how to work with it. The apps run
-on your own computer; the plugins only tell your assistant how to reach them.
+server; the app itself writes the skills that teach the assistant how to work
+with it. The apps run on your own computer; the plugins only tell your
+assistant how to reach them.
 
 ## Install
 
@@ -98,7 +99,7 @@ both, so the assistant does not run Tisty's server twice.
 .cursor-plugin/marketplace.json   Cursor marketplace
 gemini-extension.json             Gemini CLI extension (the Tisty plugin)
 plugins/<app>/                    one folder per plugin, with each host's manifest,
-                                  its MCP config, its skills and its launcher
+                                  its MCP config and its launcher
 test/                             tests for the launchers
 listings/                         manifests some directories publish from
 ```

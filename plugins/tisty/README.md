@@ -68,20 +68,17 @@ them off.
 
 ## Skills
 
-Three short skills tell your assistant when to reach for Tisty, and each sends
-it to a recipe Tisty itself serves, so they never fall behind the app:
+Since 1.7.0 the plugin brings no skills: the Tisty app writes its own, next to
+the recipes they lead to, into the folders your assistant reads, Claude Code's
+`~/.claude/skills` included. That way each skill is there once, and it is
+always the one your Tisty serves. They come with the yes that connects an
+agent, in Tisty's **Settings › Agents**, and need Tisty 1.52.0; if this plugin
+connected Claude Code, turn them on there, in **Tisty's skills**.
 
-- `tisty`, when work of several steps starts or something will be read later:
-  the work becomes one task with its steps, linked to its documents; a recipe
-  or a reference becomes a document, and an idea goes on the Ideas sheet.
-- `tisty-catch-up`, for «where were we?» or «what's on today?»: it only reads.
-- `tisty-handoff`, for «leave it ready»: the next session finds where things
-  stand in a task, never in a loose file.
-
-The recipes come with Tisty 1.52.0; an older Tisty answers with its general
-rules instead. Claude Code and Cursor load all three; the Gemini CLI extension
-reads the `tisty` skill as its context. To tidy what Tisty keeps, ask for the
-`tidy` prompt (before Tisty 1.52, `consolidate`).
+With an older plugin, Claude Code also lists the skills it brought, such as a
+second `tisty-handoff`; updating the plugin takes them away. The Gemini CLI
+extension reads `GEMINI.md` as its context. To tidy what Tisty keeps, ask for
+the `tidy` prompt (before Tisty 1.52, `consolidate`).
 
 ## Any other assistant
 

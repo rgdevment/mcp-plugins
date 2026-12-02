@@ -7,7 +7,6 @@ on:
       - "hooks/**"
       - "scripts/compat.mjs"
       - "scripts/hooks.mjs"
-      - "scripts/skills.mjs"
       - "scripts/listing.mjs"
       - "listings/tisty.json"
       - "scripts/build-tisty.sh"

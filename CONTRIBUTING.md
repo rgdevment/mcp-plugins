@@ -6,7 +6,8 @@ apps; the apps live in their own repositories, and so do their issues.
 ## Before you start
 
 - A problem with an app, such as Tisty, goes in that app's issues.
-- A problem with a plugin, the marketplace, a launcher or a skill goes here.
+- A problem with a plugin, the marketplace or a launcher goes here; a skill
+  comes with its app, so it goes in that app's issues.
 - For anything larger than a fix, open an issue first so we can agree on it.
 
 ## Making a change
