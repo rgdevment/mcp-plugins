@@ -6,7 +6,7 @@
         "hooks": [
           {
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/server/hook.mjs\" claude-code tool",
-            "timeout": 5,
+            "timeout": 10,
             "type": "command"
           }
         ],
@@ -16,7 +16,7 @@
         "hooks": [
           {
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/server/hook.mjs\" claude-code tool",
-            "timeout": 5,
+            "timeout": 10,
             "type": "command"
           }
         ],
@@ -26,7 +26,7 @@
         "hooks": [
           {
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/server/hook.mjs\" claude-code shell",
-            "timeout": 5,
+            "timeout": 10,
             "type": "command"
           }
         ],
@@ -38,7 +38,7 @@
         "hooks": [
           {
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/server/hook.mjs\" claude-code before",
-            "timeout": 3,
+            "timeout": 10,
             "type": "command"
           }
         ],
@@ -61,7 +61,7 @@
         "hooks": [
           {
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/server/hook.mjs\" claude-code stop",
-            "timeout": 5,
+            "timeout": 10,
             "type": "command"
           }
         ]
