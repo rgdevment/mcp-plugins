@@ -380,7 +380,7 @@
         "type": "object",
         "properties": {
           "kind": {
-            "description": "Guide family: workflow rules, Markdown extensions, or app help",
+            "description": "Workflow rules, Markdown extensions, or app help",
             "enum": [
               "rules",
               "markdown",
@@ -397,7 +397,7 @@
             "type": "string"
           },
           "topic": {
-            "description": "Topic or \"all\"; omit for index. Rules: tasks|documents|tidying|ideas; recipes: plan|catch-up|handoff|tidy",
+            "description": "Topic or \"all\". Rules: tasks|documents|tidying|ideas; recipes: plan|catch-up|handoff|tidy; skills: tisty-* (see index)",
             "type": "string"
           }
         },
@@ -1430,9 +1430,9 @@
       }
     }
   ],
-  "version": "1.52.1",
+  "version": "1.53.0",
   "category": "productivity",
-  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.52.1/assets/icons/tisty-512.png",
+  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.53.0/assets/icons/tisty-512.png",
   "tags": [
     "memory",
     "agent-memory",
