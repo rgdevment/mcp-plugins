@@ -421,7 +421,7 @@
         "type": "object",
         "properties": {
           "again": {
-            "description": "Allow re-filing from a closed/dropped `source` only when user asks to redo",
+            "description": "Allow a new task from a closed/dropped `source` only when user asks to redo",
             "type": "boolean"
           },
           "date": {
@@ -1430,9 +1430,9 @@
       }
     }
   ],
-  "version": "1.53.0",
+  "version": "1.55.0",
   "category": "productivity",
-  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.53.0/assets/icons/tisty-512.png",
+  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.55.0/assets/icons/tisty-512.png",
   "tags": [
     "memory",
     "agent-memory",
