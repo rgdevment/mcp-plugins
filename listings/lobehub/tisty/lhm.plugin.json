@@ -1430,9 +1430,9 @@
       }
     }
   ],
-  "version": "1.53.0",
+  "version": "1.54.0",
   "category": "productivity",
-  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.53.0/assets/icons/tisty-512.png",
+  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.54.0/assets/icons/tisty-512.png",
   "tags": [
     "memory",
     "agent-memory",
