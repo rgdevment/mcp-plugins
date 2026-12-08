@@ -102,7 +102,6 @@ export function createMcpClient({
         timer = setTimeout(() => {
           fail(new Error(`${label} did not answer ${method} within ${timeoutMs}ms`));
         }, timeoutMs);
-        timer.unref?.();
       }
       waiting.set(id, { method, resolve, reject, timer });
       try {
