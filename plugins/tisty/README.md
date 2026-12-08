@@ -57,9 +57,11 @@ From 1.4.0 the plugin also brings Tisty's hooks to Claude Code, and the Gemini
 CLI extension brings them to Gemini CLI. When a session starts, your agent gets
 the tasks it left open and what moved, in about 2,000 characters. Before it
 writes a prose note outside a repository, it is asked once whether that belongs
-in Tisty. When a turn edited files and wrote nothing in Tisty, or pushed a
-branch, opened or merged a pull request, or ticked every step without saying the
-task done, the turn is handed back once so it records what moved with the proof.
+in Tisty. When a turn edited files and wrote nothing in Tisty, or ticked every
+step without saying the task done, the turn is handed back once so it records
+what moved with the proof. After a `git push`, a `gh pr create` or a
+`gh pr merge`, it is asked to record the pull request on its task, or the branch
+while it has none (Tisty 1.56 or later).
 They need a Tisty whose command line has `tisty hook`; with an older one they
 stay silent.
 Tisty's Settings › Agents adds the same hooks to Cursor, GitHub Copilot, Codex
