@@ -66,10 +66,10 @@ bodies: words in `query` search open and archived tasks and documents, and
 cites it, `view: "links"` for neighbours, `view: "marks"` for highlights,
 `view: "table"` for tables, `view: "versions"` for earlier versions, or ask one
 `section` at a time. Sent the `print` the last read gave, it says only that
-nothing changed. Since Tisty 1.56 a task comes as its index: its state, its
-steps each with a `ref`, its open pull requests and issues, and what is up next.
-`ref` opens one step or record, `view: "trail"` its history and `full` all of
-it.
+nothing changed. Since Tisty 1.56 a task kept in layers comes as its index:
+its state, its steps each with a `ref`, its open pull requests and issues, and
+what is up next. `ref` opens one step or record, `view: "trail"` its history
+and `full` all of it.
 
 ## What it may do
 
