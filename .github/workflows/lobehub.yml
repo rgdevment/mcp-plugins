@@ -2,16 +2,11 @@ name: LobeHub listing
 
 on:
   schedule:
-    - cron: "23 10 * * 1"
+    - cron: "23 10 * * *"
   push:
     branches: [main]
     paths: ["listings/lobehub/**"]
   workflow_dispatch:
-    inputs:
-      force:
-        description: Force a version bump even when the MCP surface did not change
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -76,25 +71,15 @@ jobs:
           echo "tisty=$built" >> "$GITHUB_OUTPUT"
 
       - name: Regenerate the manifest from its tools
-        id: manifest
         if: steps.look.outputs.due == 'true'
         env:
           VERSION: ${{ steps.look.outputs.version }}
           TISTY: ${{ steps.build.outputs.tisty }}
-          FORCE: ${{ inputs.force == true }}
-        run: |
-          args=("$VERSION" "$TISTY")
-          if [ "$FORCE" = "true" ]; then
-            args+=(--force)
-          fi
-          node scripts/lobehub.mjs "${args[@]}"
-          if ! git diff --quiet -- "$LISTING"; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
+        run: node scripts/lobehub.mjs "$VERSION" "$TISTY"
 
       # Written through the contents API so GitHub signs the commit, as the branch rules ask.
       - name: Open the pull request
-        if: steps.look.outputs.due == 'true' && steps.manifest.outputs.changed == 'true'
+        if: steps.look.outputs.due == 'true'
         env:
           VERSION: ${{ steps.look.outputs.version }}
           BRANCH: ${{ steps.look.outputs.branch }}
@@ -180,20 +165,34 @@ jobs:
         if: steps.look.outputs.due == 'true' && steps.session.outputs.stored == 'true'
         env:
           LISTED: ${{ steps.look.outputs.listed }}
+          SYNC_TOKEN: ${{ secrets.LOBEHUB_SECRET_SYNC_TOKEN }}
+          REPO: ${{ github.repository }}
         run: |
           prints() {
-            node -p 'const held = require(process.argv[1]); const print = (token) => require("node:crypto").createHash("sha256").update(String(token)).digest("hex"); `${print(held.accessToken)} ${print(held.refreshToken)}`' "$HOME/$SESSION_FILE"
+            node -e 'const held = require(process.argv[1]); if (typeof held?.accessToken !== "string" || !held.accessToken || typeof held?.refreshToken !== "string" || !held.refreshToken) process.exit(1); const print = (token) => require("node:crypto").createHash("sha256").update(token).digest("hex"); console.log(`${print(held.accessToken)} ${print(held.refreshToken)}`);' "$HOME/$SESSION_FILE"
           }
           read -r access renewal < <(prints)
-          scripts/release.sh "$LISTED"
-          read -r access_now renewal_now < <(prints)
-          if [ "$access" = "$access_now" ]; then
-            echo "LobeHub did not renew the session in this run, so it does not tell whether a renewal replaces it"
-          elif [ "$renewal" = "$renewal_now" ]; then
-            echo "::notice::LobeHub renewed the session and kept its renewal token, so the stored session stays good"
+          status=0
+          env -u SYNC_TOKEN scripts/release.sh "$LISTED" || status=$?
+          if [ ! -s "$HOME/$SESSION_FILE" ] || ! read -r access_now renewal_now < <(prints); then
+            echo "::warning::Could not inspect the LobeHub session file after release"
+          elif [ "$access" != "$access_now" ] || [ "$renewal" != "$renewal_now" ]; then
+            node -e 'const held = require(process.argv[1]); for (const token of [held.accessToken, held.refreshToken]) if (token) console.log(`::add-mask::${token}`)' "$HOME/$SESSION_FILE"
+            if [ -n "$SYNC_TOKEN" ]; then
+              if GH_TOKEN="$SYNC_TOKEN" gh secret set LOBEHUB_USER_CREDENTIALS -R "$REPO" < "$HOME/$SESSION_FILE"; then
+                echo "::notice::LobeHub rotated the session and LOBEHUB_USER_CREDENTIALS was updated automatically"
+              else
+                echo "::warning::LobeHub updated the session, but saving LOBEHUB_USER_CREDENTIALS failed. Store LOBEHUB_USER_CREDENTIALS again from a signed-in computer, or verify that LOBEHUB_SECRET_SYNC_TOKEN is a fine-grained PAT with Actions Secrets: write only on $REPO."
+              fi
+            elif [ "$renewal" != "$renewal_now" ]; then
+              echo "::warning::LobeHub gave the session a new renewal token. Store LOBEHUB_USER_CREDENTIALS again from a signed-in computer, or configure a fine-grained PAT LOBEHUB_SECRET_SYNC_TOKEN with Actions Secrets: write only on $REPO."
+            else
+              echo "::notice::LobeHub renewed the session and kept its renewal token, so the stored session stays good"
+            fi
           else
-            echo "::warning::LobeHub gave the session a new renewal token. Store the session again; your own computer may have to sign in again too."
+            echo "LobeHub did not renew the session in this run, so the stored session stays unchanged"
           fi
+          exit "$status"
 
   # Without a stored session, or when it fails, an issue keeps asking until LobeHub carries what main lists.
   remind:

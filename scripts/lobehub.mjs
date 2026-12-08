@@ -10,14 +10,13 @@ export const MARKET_CLI = "@lobehub/market-cli@0.0.43";
 export const AT = "listings/lobehub/tisty/lhm.plugin.json";
 // A profile of its own, so reading the tools never opens the door on anybody's real data.
 const PROFILE = "lobehub-listing";
-const USAGE = "usage: node scripts/lobehub.mjs <version, like 1.33.0> <path-to-tisty> [--force]";
+const USAGE = "usage: node scripts/lobehub.mjs <version, like 1.33.0> <path-to-tisty> [--if-changed]";
 
 export function parseArgs(argv) {
-  let force = false;
+  let ifChanged = false;
   const positional = [];
   for (const arg of argv) {
-    if (arg === "--force") force = true;
-    else if (arg === "--if-changed") force = false;
+    if (arg === "--if-changed") ifChanged = true;
     else if (arg.startsWith("-")) return { error: `unknown option: ${arg}\n${USAGE}` };
     else positional.push(arg);
   }
@@ -25,7 +24,7 @@ export function parseArgs(argv) {
   if (extra !== undefined || !/^\d+\.\d+\.\d+$/.test(version ?? "") || !tisty) {
     return { error: USAGE };
   }
-  return { version, tisty, force };
+  return { version, tisty, ifChanged };
 }
 
 export function surfaceOf(manifest) {
@@ -75,7 +74,7 @@ function probeMarketCli(tisty, description) {
 export function refresh({
   version,
   tisty,
-  force = false,
+  ifChanged = false,
   manifestPath = AT,
   verifyVersion = checkVersion,
   probe = probeMarketCli,
@@ -84,7 +83,7 @@ export function refresh({
   const current = JSON.parse(readFileSync(manifestPath, "utf8"));
   const fresh = probe(tisty, current.description);
   const changed = surfaceChanged(current, fresh);
-  if (!changed && !force) {
+  if (ifChanged && !changed) {
     return {
       updated: false,
       changed: false,
