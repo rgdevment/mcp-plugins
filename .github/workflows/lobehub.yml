@@ -2,11 +2,16 @@ name: LobeHub listing
 
 on:
   schedule:
-    - cron: "23 10 * * *"
+    - cron: "23 10 * * 1"
   push:
     branches: [main]
     paths: ["listings/lobehub/**"]
   workflow_dispatch:
+    inputs:
+      force:
+        description: Force a version bump even when the MCP surface did not change
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -71,15 +76,25 @@ jobs:
           echo "tisty=$built" >> "$GITHUB_OUTPUT"
 
       - name: Regenerate the manifest from its tools
+        id: manifest
         if: steps.look.outputs.due == 'true'
         env:
           VERSION: ${{ steps.look.outputs.version }}
           TISTY: ${{ steps.build.outputs.tisty }}
-        run: node scripts/lobehub.mjs "$VERSION" "$TISTY"
+          FORCE: ${{ inputs.force == true }}
+        run: |
+          args=("$VERSION" "$TISTY")
+          if [ "$FORCE" = "true" ]; then
+            args+=(--force)
+          fi
+          node scripts/lobehub.mjs "${args[@]}"
+          if ! git diff --quiet -- "$LISTING"; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
 
       # Written through the contents API so GitHub signs the commit, as the branch rules ask.
       - name: Open the pull request
-        if: steps.look.outputs.due == 'true'
+        if: steps.look.outputs.due == 'true' && steps.manifest.outputs.changed == 'true'
         env:
           VERSION: ${{ steps.look.outputs.version }}
           BRANCH: ${{ steps.look.outputs.branch }}

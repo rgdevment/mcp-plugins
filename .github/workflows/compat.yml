@@ -6,6 +6,7 @@ on:
       - "plugins/**"
       - "hooks/**"
       - "scripts/compat.mjs"
+      - "scripts/mcp-client.mjs"
       - "scripts/hooks.mjs"
       - "scripts/listing.mjs"
       - "listings/tisty.json"
