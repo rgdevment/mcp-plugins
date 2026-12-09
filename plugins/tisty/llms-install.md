@@ -66,14 +66,19 @@ bodies: words in `query` search open and archived tasks and documents, and
 cites it, `view: "links"` for neighbours, `view: "marks"` for highlights,
 `view: "table"` for tables, `view: "versions"` for earlier versions, or ask one
 `section` at a time. Sent the `print` the last read gave, it says only that
-nothing changed.
+nothing changed. Since Tisty 1.56 a task kept in layers comes as its index:
+its state, its steps each with a `ref`, its open pull requests and issues, and
+what is up next. `ref` opens one step or record, `view: "trail"` its history
+and `full` all of it.
 
 ## What it may do
 
 It can file tasks with steps and dates, set reminders, write documents and
 correct them passage by passage, change their tables by rows and columns, draw
 diagrams in Mermaid, file them into folders, attach files, jot and sort ideas on
-the Ideas sheet and search open and archived work. It never closes or deletes
-anything: it says a task is done and the person confirms it in the app.
+the Ideas sheet and search open and archived work. It can also discard a step
+with why, mark one important, and record a task's pull requests, issues and
+branches with `task_note`. It never closes or deletes anything: it says a task
+is done and the person confirms it in the app.
 
 More in the [documentation](https://www.tisty.app/docs/agents-and-mcp/).
