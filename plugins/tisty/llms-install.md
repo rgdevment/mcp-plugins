@@ -71,6 +71,8 @@ its state, its steps each with a `ref`, its open pull requests and issues, and
 what is up next. `ref` opens one step or record, `view: "trail"` its history
 and `full` all of it. Read the index first and ask `full` only when the whole
 task is needed (Tisty 1.57).
+Since Tisty 1.58 a note reads up to 4,000 characters, there is no longer a cap
+of 500 documents, and one source written two ways counts once.
 
 ## What it may do
 
@@ -81,5 +83,14 @@ the Ideas sheet and search open and archived work. It can also discard a step
 with why, mark one important, and record a task's pull requests, issues and
 branches with `task_note`. It never closes or deletes anything: it says a task
 is done and the person confirms it in the app.
+
+Since Tisty 1.58, `task_resolve` takes `outcome: "reopen"`, with why, on a task
+closed as done: it asks to reopen it when the work failed or was closed too
+soon; other work, however alike, is a new task. It waits as a question, and the
+task stays closed until the person chooses in the app to reopen it or keep it
+closed. Only the session leading a task ticks its steps and resolves it; others
+leave notes on their step. If a power cut leaves the last change half written,
+the server sets that line aside and goes on, and its next answer says so in one
+line.
 
 More in the [documentation](https://www.tisty.app/docs/agents-and-mcp/).
