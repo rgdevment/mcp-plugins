@@ -119,12 +119,12 @@
     {
       "name": "workspace_catch_up",
       "title": "Resume workspace state and changes",
-      "description": "Call first at session start. Returns lists, folders, top tags, counts, pressing tasks, newest docs, your last open task, and changes since your last catch-up. Pass cursor `since` for read-only delta replay without advancing the cursor.",
+      "description": "Call first at session start. Returns lists, folders, top tags, counts, pressing tasks, newest docs, your last open task, and changes since your last catch-up. `since` replays from a cursor, read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "since": {
-            "description": "Cursor from a prior workspace_catch_up for read-only delta replay (includes your own)",
+            "description": "Prior catch-up cursor: replays changes since, read-only (includes your own)",
             "type": "string"
           }
         },
@@ -140,7 +140,7 @@
     {
       "name": "workspace_search",
       "title": "Search tasks, documents, and taxonomy",
-      "description": "Search or list open and archived items without reading full bodies. Any task filter excludes docs. `mode` is inferred if omitted (empty `{}` returns full taxonomy).",
+      "description": "Find open or archived tasks and docs by text, source, project, folder, tag or date. Returns IDs, titles and a matching line, never bodies (open via `workspace_read`). Task filters exclude docs. `mode` is inferred; `{}` gives the taxonomy. Page with `after`.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -181,7 +181,7 @@
             "type": "integer"
           },
           "lines": {
-            "description": "Include matching excerpt line (default true; false returns titles only)",
+            "description": "Matching line per hit (default true; false: titles only)",
             "type": "boolean"
           },
           "list": {
@@ -189,7 +189,7 @@
             "type": "string"
           },
           "mode": {
-            "description": "Query mode; inferred from params if omitted",
+            "description": "Inferred if omitted",
             "enum": [
               "search",
               "source",
@@ -201,7 +201,7 @@
             "type": "string"
           },
           "part_of": {
-            "description": "Parent task ID; alone gives grouped project stage summary",
+            "description": "Parent task ID; alone, its parts grouped by stage",
             "type": "string"
           },
           "query": {
@@ -209,7 +209,7 @@
             "type": "string"
           },
           "said_done": {
-            "description": "Filter tasks pending human confirmation (true/false)",
+            "description": "Filter tasks pending human confirmation",
             "type": "boolean"
           },
           "scope": {
@@ -251,11 +251,11 @@
             "type": "integer"
           },
           "cursor": {
-            "description": "Next line cursor from prior chunked read (requires `print`)",
+            "description": "A chunked read's `next` (needs `print`); on `trail`/`versions`, newest entries to skip",
             "type": "integer"
           },
           "doc": {
-            "description": "Document ID or task-page filename (from workspace_search)",
+            "description": "Doc ID or task-page filename (from workspace_search)",
             "type": "string"
           },
           "fields": {
@@ -292,7 +292,8 @@
                 "up_next",
                 "important",
                 "prs",
-                "issues"
+                "issues",
+                "said"
               ],
               "type": "string"
             },
@@ -303,11 +304,11 @@
             "type": "integer"
           },
           "full": {
-            "description": "For `task`: index, pages and trail in one windowed read",
+            "description": "For `task`: all pages and trail, far larger than the index",
             "type": "boolean"
           },
           "limit": {
-            "description": "For `view=\"links\"`: max neighbours (default 50, max 100)",
+            "description": "For `view=\"links\"`: neighbours (default 50, max 100)",
             "type": "integer"
           },
           "links": {
@@ -323,7 +324,7 @@
             "type": "string"
           },
           "notes": {
-            "description": "For `task`: latest journal notes count (clipped 4000 chars); 0 returns all whole",
+            "description": "For `task`: latest notes (each clipped at 4000 chars); 0: all, whole",
             "type": "integer"
           },
           "print": {
@@ -331,7 +332,7 @@
             "type": "string"
           },
           "ref": {
-            "description": "For `task`: step or record `ref` from its index; returns its page",
+            "description": "For `task`: step or record `ref` from its index: its page and a step's trail (alone on `trail`)",
             "type": "string"
           },
           "section": {
@@ -354,11 +355,11 @@
             "type": "string"
           },
           "to": {
-            "description": "1-based end line (defaults to EOF; requires `from`)",
+            "description": "1-based end line (default EOF; needs `from`)",
             "type": "integer"
           },
           "version": {
-            "description": "Past version ID from `view=\"versions\"` to read in place of current body",
+            "description": "Past version ID (from `view=\"versions\"`) to read instead of the body",
             "type": "string"
           },
           "view": {
@@ -388,7 +389,7 @@
     {
       "name": "workspace_guide",
       "title": "Read Tisty rules, syntax, and help",
-      "description": "Load Tisty reference guides progressively. Omit `topic` to fetch the index first, then request only the specific topic needed.",
+      "description": "Tisty's workflow rules, Markdown syntax or app help, in Markdown. Omit `topic` for the index, then fetch only the topic needed (`all` is long). Writes nothing; a `tisty-*` topic logs its name only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -429,7 +430,7 @@
     {
       "name": "task_create",
       "title": "Create one or more tasks",
-      "description": "Create actionable task(s); lasting reference belongs in `doc_create`. Every task requires single owner `for` (\"agent\" or \"person\"). Pass `source` to deduplicate; `parts` creates subtasks (1 level, <=32). Batch up to 32 via `tasks` alone. Tagged #agent.",
+      "description": "Create actionable task(s); lasting reference belongs in `doc_create`. Every task requires single owner `for` (\"agent\" or \"person\"). Pass `source` to deduplicate; `parts` creates subtasks (1 level, <=32). Tagged #agent.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -458,7 +459,7 @@
             "type": "string"
           },
           "list": {
-            "description": "Existing list name (from workspace_catch_up); omit for inbox only with reason",
+            "description": "Existing list name (see workspace_catch_up); inbox only with a reason",
             "type": "string"
           },
           "part_of": {
@@ -479,7 +480,7 @@
                   "type": "string"
                 },
                 "description": {
-                  "description": "Markdown details",
+                  "description": "Details",
                   "type": "string"
                 },
                 "for": {
@@ -505,7 +506,7 @@
                   "type": "string"
                 },
                 "remind": {
-                  "description": "Ring ISO times",
+                  "description": "Ring times",
                   "items": {
                     "type": "string"
                   },
@@ -530,7 +531,7 @@
                   "type": "array"
                 },
                 "title": {
-                  "description": "Title (<=500 chars)",
+                  "description": "Title",
                   "type": "string"
                 }
               },
@@ -577,7 +578,7 @@
             "type": "array"
           },
           "tasks": {
-            "description": "Batch up to 32 tasks (each shaped like a single task); omit top-level fields",
+            "description": "Batch of up to 32 tasks; omit top-level fields",
             "items": {
               "additionalProperties": false,
               "properties": {
@@ -594,7 +595,7 @@
                   "type": "string"
                 },
                 "description": {
-                  "description": "Markdown details",
+                  "description": "Details",
                   "type": "string"
                 },
                 "for": {
@@ -627,7 +628,7 @@
                         "type": "string"
                       },
                       "description": {
-                        "description": "Markdown details",
+                        "description": "Details",
                         "type": "string"
                       },
                       "for": {
@@ -653,7 +654,7 @@
                         "type": "string"
                       },
                       "remind": {
-                        "description": "Ring ISO times",
+                        "description": "Ring times",
                         "items": {
                           "type": "string"
                         },
@@ -678,7 +679,7 @@
                         "type": "array"
                       },
                       "title": {
-                        "description": "Title (<=500 chars)",
+                        "description": "Title",
                         "type": "string"
                       }
                     },
@@ -700,7 +701,7 @@
                   "type": "string"
                 },
                 "remind": {
-                  "description": "Ring ISO times",
+                  "description": "Ring times",
                   "items": {
                     "type": "string"
                   },
@@ -725,7 +726,7 @@
                   "type": "array"
                 },
                 "title": {
-                  "description": "Title (<=500 chars)",
+                  "description": "Title",
                   "type": "string"
                 }
               },
@@ -754,7 +755,7 @@
     {
       "name": "task_update",
       "title": "Update open task metadata",
-      "description": "Patch metadata on an open task (title, description, dates, reminders, list, or parent). `description` replaces whole (read first). `date`/`deadline` apply only to agent-owned tasks; other fields work on any open task not marked done. Null clears `date`/`deadline`/`part_of`.",
+      "description": "Change an open task's title, description, dates, reminders, list or parent. Steps/`state` via `task_edit_steps`, journal via `task_note`, done via `task_resolve`. `description` replaces whole (read first). `date`/`deadline` only on agent tasks; null clears them and `part_of`.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -818,7 +819,7 @@
     {
       "name": "task_edit_steps",
       "title": "Manage task steps and state",
-      "description": "Add, tick, untick, reword, discard, mark important, or remove/hand off steps on an open task, or update its page `state` digest. On `person` tasks, `tick` records your word for user confirmation. On `remove`, `to_person: true` hands human-only steps to the companion subtask.",
+      "description": "Add, tick, untick, reword, discard (with `why`), mark important, or remove/hand off steps on an open task, or set its page `state`. Metadata via `task_update`, notes via `task_note`. On `person` tasks `tick` is your word for them to confirm; `remove` + `to_person: true` hands steps to their subtask.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -839,7 +840,7 @@
             "type": "string"
           },
           "state": {
-            "description": "Current-state summary overwritten on task page (<=3,000 chars; `tick`/`set_state`)",
+            "description": "Where it stands, written whole by the session leading it (<=3,000 chars; `tick`/`set_state`)",
             "type": "string"
           },
           "step": {
@@ -847,7 +848,7 @@
             "type": "string"
           },
           "steps": {
-            "description": "Step refs or exact texts (record refs too for `discard`, `important` and `unimportant`; <=100 chars each for `add`; all-or-nothing)",
+            "description": "Step refs or exact texts, all-or-nothing (record refs too for `discard`/`important`/`unimportant`; <=100 chars each on `add`)",
             "items": {
               "type": "string"
             },
@@ -894,7 +895,7 @@
     {
       "name": "task_note",
       "title": "Add or reword a task journal note",
-      "description": "Add a dated entry to an open task's journal (decisions, blockers, ruled-out paths; <=4,000 chars) or reword one by ID. Progress goes in `task_edit_steps` `state`; long drafts and tables on the task page via `doc_edit`. `record` files or updates a PR, issue or pending item.",
+      "description": "Add a dated entry to an open task's journal (decisions, blockers, ruled-out paths; <=4,000 chars) or reword one by ID. Progress: the lead's `task_edit_steps` `state`, else `step` notes; long drafts and tables on the task page via `doc_edit`. `record` files or updates a PR, issue or pending item.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -916,7 +917,7 @@
           },
           "record": {
             "additionalProperties": false,
-            "description": "A PR, issue or pending item on the task or its `step`; the body says why",
+            "description": "A PR, issue or pending item on the task or its `step`; body: why",
             "properties": {
               "branch": {
                 "description": "PR branch",
@@ -927,7 +928,7 @@
                 "type": "string"
               },
               "kind": {
-                "description": "Needed to file one",
+                "description": "To file one",
                 "enum": [
                   "pr",
                   "issue",
@@ -936,15 +937,15 @@
                 "type": "string"
               },
               "ref": {
-                "description": "Record `ref`, to update one with no `url`",
+                "description": "`ref`, to update one without `url`",
                 "type": "string"
               },
               "repo": {
-                "description": "PR repo as `host/owner/name` when there is no `url`; never a local path",
+                "description": "PR repo `host/owner/name` without `url`",
                 "type": "string"
               },
               "stage": {
-                "description": "`failed`, `fixed`, `merged`: PRs only; `solved`: the others",
+                "description": "`failed`/`fixed`/`merged`: PRs; `solved`: others",
                 "enum": [
                   "open",
                   "failed",
@@ -955,8 +956,12 @@
                 ],
                 "type": "string"
               },
+              "title": {
+                "description": "Name; resent, renames it",
+                "type": "string"
+              },
               "url": {
-                "description": "Its link; sent again, updates it",
+                "description": "Link; resent, updates it",
                 "type": "string"
               }
             },
@@ -1273,7 +1278,7 @@
     {
       "name": "doc_organize",
       "title": "Organize folders, pages, and translations",
-      "description": "Create/restyle folders (max 6 deep, <=64 total), move docs between folders, attach/detach/reorder subpages (1 level deep), or link/unlink document translations.",
+      "description": "Arrange docs: create/restyle folders (<=6 deep, <=64), file docs, attach/detach/reorder subpages (1 level), link/unlink translations. Deletes nothing. Text via `doc_edit`; archive/flag via `doc_annotate`.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1291,11 +1296,11 @@
             "type": "string"
           },
           "after": {
-            "description": "For `add_page`: place immediately after this sibling page ID",
+            "description": "For `add_page`: right after this sibling page ID",
             "type": "string"
           },
           "before": {
-            "description": "For `add_page`: place immediately before this sibling page ID",
+            "description": "For `add_page`: right before this sibling page ID",
             "type": "string"
           },
           "color": {
@@ -1316,7 +1321,7 @@
             "type": "string"
           },
           "docs": {
-            "description": "Target document ID(s) (1 for link/unlink_translation or positioned add_page)",
+            "description": "Document ID(s); one for translations or a positioned `add_page`",
             "items": {
               "type": "string"
             },
@@ -1352,7 +1357,7 @@
             "type": "string"
           },
           "position": {
-            "description": "For `add_page`: place before/after existing page cards",
+            "description": "For `add_page`: first or last among pages",
             "enum": [
               "first",
               "last"
@@ -1484,7 +1489,7 @@
             "type": "string"
           },
           "task": {
-            "description": "For `attach`: target open task ID (mutually exclusive with `doc`)",
+            "description": "For `attach`: open task ID (or `doc`, not both)",
             "type": "string"
           },
           "title": {
@@ -1506,9 +1511,9 @@
       }
     }
   ],
-  "version": "1.56.0",
+  "version": "1.57.0",
   "category": "productivity",
-  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.56.0/assets/icons/tisty-512.png",
+  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.57.0/assets/icons/tisty-512.png",
   "tags": [
     "memory",
     "agent-memory",
