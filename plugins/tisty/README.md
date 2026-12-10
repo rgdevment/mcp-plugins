@@ -13,7 +13,8 @@ computer: it files tasks with steps and dates, writes and edits documents
 passage by passage, changes their tables by rows and columns, draws diagrams in
 Mermaid, files them into folders, jots and sorts ideas with you and searches
 open and archived work. It never closes or deletes anything: it says a task is
-done and you confirm it in the app.
+done and you confirm it in the app, and with Tisty 1.58 or later it asks to
+reopen one closed too soon, which you decide in the app too.
 
 **Your agents' work, in the open.** Through Tisty, an agent plans in
 documents and works in tasks: it writes the plan, what it found and what it
