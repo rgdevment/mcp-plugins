@@ -1,0 +1,80 @@
+name: HOL Guard profile
+
+on:
+  schedule:
+    - cron: "47 10 * * *"
+  push:
+    branches: [main]
+    paths: ["listings/hol-guard/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hol-guard-profile
+
+jobs:
+  # HOL Guard reads the profile from its own repository, so an issue keeps asking until it says what main says.
+  remind:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PROFILE: listings/hol-guard/mcp.tisty.json
+      UPSTREAM: hashgraph-online/hol-guard
+      UPSTREAM_PATH: contributions/mcp-servers/mcp.tisty.json
+      TITLE: HOL Guard's Tisty profile differs from main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ask for the profile while HOL Guard's differs from main
+        run: |
+          page="https://github.com/$UPSTREAM/blob/main/$UPSTREAM_PATH"
+          status=0
+          if ! gh api "repos/$UPSTREAM/contents/$UPSTREAM_PATH?ref=main" -H "Accept: application/vnd.github.raw" > upstream.json 2> fetch.err; then
+            if ! grep -q "HTTP 404" fetch.err; then
+              echo "::warning::Could not read $page, so nothing is compared"; exit 0
+            fi
+            echo "HOL Guard no longer has $UPSTREAM_PATH"
+            status=3
+          else
+            node scripts/hol-guard.mjs --compare upstream.json || status=$?
+          fi
+          if [ "$status" != 0 ] && [ "$status" != 3 ]; then
+            echo "::warning::Could not compare $page with $PROFILE"; exit 0
+          fi
+          open=$(gh issue list --repo "$REPO" --state open --json number,title -q "map(select(.title == \"$TITLE\")) | .[0].number // empty")
+          if [ "$status" = 0 ]; then
+            echo "HOL Guard's profile says what main says"
+            if [ -n "$open" ]; then
+              gh issue close "$open" --repo "$REPO" --comment "HOL Guard's profile says what main says now."
+            fi
+            exit 0
+          fi
+          body=$(printf '%s\n' \
+            "\`$PROFILE\` on main and HOL Guard's copy differ: $page" \
+            "" \
+            "When main is ahead, because Tisty gained or lost tools, or HOL Guard no longer has the file, open a pull request on $UPSTREAM that:" \
+            "" \
+            "- copies \`$PROFILE\` to \`$UPSTREAM_PATH\`;" \
+            "- names the new tools in its \`description\` and \`saferAlternatives\`;" \
+            "- refreshes the trust binding with \`python scripts/refresh_extension_artifacts.py --trust-only\` and checks it with \`--check-trust\`." \
+            "" \
+            "When HOL Guard changed its copy, bring that copy here and run \`node scripts/hol-guard.mjs --check\`." \
+            "" \
+            "This issue closes by itself once both say the same.")
+          if [ -n "$open" ]; then
+            gh issue edit "$open" --repo "$REPO" --body "$body"
+          else
+            gh issue create --repo "$REPO" --title "$TITLE" --body "$body" --assignee "$GITHUB_REPOSITORY_OWNER"
+          fi
