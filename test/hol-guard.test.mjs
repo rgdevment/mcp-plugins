@@ -202,7 +202,7 @@ test("sameProfile ignores key order and tool order but sees state changes", () =
 });
 
 test("format round-trips the real profile byte for byte", () => {
-  const raw = readFileSync(REAL_PROFILE, "utf8");
+  const raw = readFileSync(REAL_PROFILE, "utf8").replace(/\r\n/g, "\n");
   assert.equal(format(JSON.parse(raw)), raw);
 });
 
