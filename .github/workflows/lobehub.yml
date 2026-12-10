@@ -30,6 +30,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       LISTING: listings/lobehub/tisty/lhm.plugin.json
+      HOL_GUARD: listings/hol-guard/mcp.tisty.json
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,6 +78,11 @@ jobs:
           TISTY: ${{ steps.build.outputs.tisty }}
         run: node scripts/lobehub.mjs "$VERSION" "$TISTY"
 
+      # The same build tells HOL Guard's profile about a tool Tisty gained or lost, so Rust is built once a day.
+      - name: Give HOL Guard's profile the tools of that release
+        if: steps.look.outputs.due == 'true'
+        run: node scripts/hol-guard.mjs --sync
+
       # Written through the contents API so GitHub signs the commit, as the branch rules ask.
       - name: Open the pull request
         if: steps.look.outputs.due == 'true'
@@ -89,15 +95,25 @@ jobs:
           # A branch left by a run that failed before its pull request is started over.
           gh api -X POST "repos/$REPO/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$base" --silent 2>/dev/null \
             || gh api -X PATCH "repos/$REPO/git/refs/heads/$BRANCH" -f sha="$base" -F force=true --silent
-          sha=$(gh api "repos/$REPO/contents/$LISTING?ref=$BRANCH" -q .sha)
-          node -e '
-            const fs = require("node:fs");
-            const [file, message, branch, sha] = process.argv.slice(1);
-            const content = fs.readFileSync(file).toString("base64");
-            fs.writeFileSync("put.json", JSON.stringify({ message, branch, sha, content }));
-          ' "$LISTING" "$title" "$BRANCH" "$sha"
-          gh api -X PUT "repos/$REPO/contents/$LISTING" --input put.json --silent
-          gh pr create --repo "$REPO" --base main --head "$BRANCH" --title "$title" --body "The LobeHub manifest regenerated from Tisty $VERSION's server. Once merged, the workflow publishes it with the LobeHub session stored for it; when it cannot, an issue asks for \`scripts/release.sh $VERSION\`."
+          put() {
+            sha=$(gh api "repos/$REPO/contents/$1?ref=$BRANCH" -q .sha)
+            node -e '
+              const fs = require("node:fs");
+              const [file, message, branch, sha] = process.argv.slice(1);
+              const content = fs.readFileSync(file).toString("base64");
+              fs.writeFileSync("put.json", JSON.stringify({ message, branch, sha, content }));
+            ' "$1" "$title" "$BRANCH" "$sha"
+            gh api -X PUT "repos/$REPO/contents/$1" --input put.json --silent
+          }
+          put "$LISTING"
+          body="The LobeHub manifest regenerated from Tisty $VERSION's server. Once merged, the workflow publishes it with the LobeHub session stored for it; when it cannot, an issue asks for \`scripts/release.sh $VERSION\`."
+          if ! git diff --quiet -- "$HOL_GUARD"; then
+            put "$HOL_GUARD"
+            body="$body
+
+          Tisty $VERSION gained or lost tools, so HOL Guard's profile changed with it: a new tool that declares destructiveHint is blocked, any other is reviewed. Once merged, an issue asks to send the profile to hashgraph-online/hol-guard."
+          fi
+          gh pr create --repo "$REPO" --base main --head "$BRANCH" --title "$title" --body "$body"
           # A pull request opened with this token starts no workflow of its own, so the required checks are asked for.
           gh workflow run validate.yml --repo "$REPO" --ref "$BRANCH"
 

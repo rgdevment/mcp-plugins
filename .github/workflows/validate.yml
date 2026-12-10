@@ -40,6 +40,8 @@ jobs:
           done
       - name: Cursor marketplace
         run: node scripts/cursor.mjs
+      - name: HOL Guard's profile names every Tisty tool, fail-closed
+        run: node scripts/hol-guard.mjs --check
       # Claude Code pins people to a plugin's version, so a change that forgets to raise it never reaches them.
       - name: One version for a plugin and its npm launcher
         run: |
