@@ -1,5 +1,5 @@
 {
-  "description": "Tisty's hooks: a session starts with the tasks it left open, a new note or command writing prose outside a repository asks first whether it belongs in Tisty, a turn that edited files without writing in Tisty is handed back once, and so is one that pushed or merged, or ticked every step without saying the task done.",
+  "description": "Tisty's hooks: a session starts with the tasks it left open, a new note or command writing prose outside a repository asks first whether it belongs in Tisty, a turn that edited files without writing in Tisty is handed back once, and so is one that pushed or merged, or ticked every step without saying the task done. Each skill the agent uses is counted, unless measuring is off in Tisty.",
   "hooks": {
     "PostToolUse": [
       {
@@ -31,6 +31,16 @@
           }
         ],
         "matcher": "^(Bash|PowerShell)$"
+      },
+      {
+        "hooks": [
+          {
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/server/hook.mjs\" claude-code skill",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "^Skill$"
       }
     ],
     "PreToolUse": [
@@ -61,6 +71,17 @@
         "hooks": [
           {
             "command": "node \"${CLAUDE_PLUGIN_ROOT}/server/hook.mjs\" claude-code stop",
+            "timeout": 10,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "hooks": [
+          {
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/server/hook.mjs\" claude-code typed",
             "timeout": 10,
             "type": "command"
           }

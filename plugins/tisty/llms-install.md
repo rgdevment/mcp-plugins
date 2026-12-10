@@ -69,7 +69,8 @@ cites it, `view: "links"` for neighbours, `view: "marks"` for highlights,
 nothing changed. Since Tisty 1.56 a task kept in layers comes as its index:
 its state, its steps each with a `ref`, its open pull requests and issues, and
 what is up next. `ref` opens one step or record, `view: "trail"` its history
-and `full` all of it.
+and `full` all of it. Read the index first and ask `full` only when the whole
+task is needed (Tisty 1.57).
 
 ## What it may do
 

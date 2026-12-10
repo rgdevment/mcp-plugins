@@ -61,14 +61,14 @@ function commands(file) {
 
 test("the Claude Code plugin runs the hook for each moment", () => {
   const all = commands("plugins/tisty/hooks/hooks.json");
-  for (const moment of ["start", "before", "tool", "shell", "stop"]) {
+  for (const moment of ["start", "before", "tool", "shell", "stop", "skill", "typed"]) {
     assert.ok(all.includes(`node "\${CLAUDE_PLUGIN_ROOT}/server/hook.mjs" claude-code ${moment}`), moment);
   }
 });
 
 test("the Gemini CLI extension runs the hook for each moment from its own folder", () => {
   const all = commands("hooks/hooks.json");
-  for (const moment of ["start", "before", "tool", "shell", "stop"]) {
+  for (const moment of ["start", "before", "tool", "shell", "stop", "skill"]) {
     assert.ok(
       all.includes(`node "\${extensionPath}\${/}plugins\${/}tisty\${/}server\${/}hook.mjs" gemini-cli ${moment}`),
       moment,
@@ -99,6 +99,14 @@ test("the shell moment is run after a shell command by Claude Code and by Gemini
   assert.ok(gemini.some((one) => one.name === "tisty-shell"));
 });
 
+test("a skill is counted when Claude Code or Gemini CLI uses it, and when it is typed in Claude Code", () => {
+  assert.deepEqual(matchers("plugins/tisty/hooks/hooks.json", "PostToolUse", "skill"), ["^Skill$"]);
+  assert.deepEqual(matchers("plugins/tisty/hooks/hooks.json", "UserPromptExpansion", "typed"), [undefined]);
+  assert.deepEqual(matchers("hooks/hooks.json", "AfterTool", "skill"), ["^activate_skill$"]);
+  const gemini = read("hooks/hooks.json").hooks.AfterTool.flatMap((group) => group.hooks);
+  assert.ok(gemini.some((one) => one.name === "tisty-skill"));
+});
+
 test("the hook hands known moments to Tisty and still drops one it does not know", async () => {
   const dir = mkdtempSync(join(tmpdir(), "tisty-hook-"));
   const stub = join(dir, "stub.cjs");
@@ -106,6 +114,9 @@ test("the hook hands known moments to Tisty and still drops one it does not know
   const env = { TISTY_PATH: process.execPath, NODE_OPTIONS: `--require ${JSON.stringify(stub)}` };
   assert.equal((await ran(["claude-code", "before"], env)).said, "hook claude-code before");
   assert.equal((await ran(["claude-code", "shell"], env)).said, "hook claude-code shell");
+  assert.equal((await ran(["claude-code", "skill"], env)).said, "hook claude-code skill");
+  assert.equal((await ran(["claude-code", "typed"], env)).said, "hook claude-code typed");
+  assert.equal((await ran(["gemini-cli", "skill"], env)).said, "hook gemini-cli skill");
   assert.equal((await ran(["claude-code", "later"], env)).said, "");
 });
 

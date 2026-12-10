@@ -68,6 +68,13 @@ Tisty's Settings › Agents adds the same hooks to Cursor, GitHub Copilot, Codex
 and Antigravity, and its switch **Remind it when a turn starts and ends** turns
 them off.
 
+From 1.8.0, with Tisty 1.57 or later, the hooks also count each skill your
+agent uses: in Claude Code when the agent calls it or you type `/name`, in
+Gemini CLI when it is activated. Tisty keeps only the skill's name, the agent,
+who chose it and when, for 30 days, and shows it on the skill's card.
+**Measure the use of hooks and skills**, in Settings › Agents › Agents folder,
+turns it off; the plugin's hooks still call Tisty, which then notes nothing.
+
 ## Skills
 
 Since 1.7.0 the plugin brings no skills: the Tisty app writes its own, next to
