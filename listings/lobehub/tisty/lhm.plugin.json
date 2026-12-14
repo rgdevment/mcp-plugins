@@ -435,7 +435,7 @@
         "type": "object",
         "properties": {
           "again": {
-            "description": "Allow a new task from a closed/dropped `source` only when user asks to redo",
+            "description": "Redo a closed/dropped `source`, only when the user asks",
             "type": "boolean"
           },
           "date": {
@@ -443,7 +443,7 @@
             "type": "string"
           },
           "deadline": {
-            "description": "Hard due date (YYYY-MM-DD); only past deadlines become overdue",
+            "description": "Hard due date (YYYY-MM-DD)",
             "type": "string"
           },
           "description": {
@@ -553,7 +553,7 @@
             "type": "string"
           },
           "remind": {
-            "description": "One-off ring times (YYYY-MM-DDTHH:MM, <=32); evening before for fixed-hour events",
+            "description": "One-off ring times (YYYY-MM-DDTHH:MM, <=32)",
             "items": {
               "type": "string"
             },
@@ -1000,12 +1000,12 @@
     {
       "name": "task_resolve",
       "title": "Propose task completion or cancellation",
-      "description": "Mark an open task done or not-doing for human confirmation (never closes or deletes). `done` requires all steps ticked/vouched or discarded and all agent subtasks resolved. Include verification proof in `body`; add `branch`/`pr` when shipping code. Call once.",
+      "description": "Mark an open task done or not-doing, or ask to reopen a closed one, for human confirmation (never closes or deletes). `done` requires all steps ticked/vouched or discarded and all agent subtasks resolved. Include verification proof in `body`; add `branch`/`pr` when shipping code. Call once.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "body": {
-            "description": "Verification proof (commands, commits, results) or reason not doing",
+            "description": "Proof (commands, commits, results), or why not doing or reopen",
             "type": "string"
           },
           "branch": {
@@ -1013,10 +1013,11 @@
             "type": "string"
           },
           "outcome": {
-            "description": "Proposed resolution: completed or moot/won't-do",
+            "description": "Proposed resolution: completed, moot/won't-do, or reopen closed",
             "enum": [
               "done",
-              "not_doing"
+              "not_doing",
+              "reopen"
             ],
             "type": "string"
           },
@@ -1025,7 +1026,7 @@
             "type": "string"
           },
           "task": {
-            "description": "Open task ID",
+            "description": "Task ID (closed for `reopen`)",
             "type": "string"
           }
         },
@@ -1511,9 +1512,9 @@
       }
     }
   ],
-  "version": "1.57.0",
+  "version": "1.58.0",
   "category": "productivity",
-  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.57.0/assets/icons/tisty-512.png",
+  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.58.0/assets/icons/tisty-512.png",
   "tags": [
     "memory",
     "agent-memory",
