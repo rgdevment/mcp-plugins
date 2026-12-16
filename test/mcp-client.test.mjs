@@ -261,8 +261,8 @@ test("server-to-client requests sharing a pending id do not resolve client reque
     await new Promise((r) => setTimeout(r, 15));
     assert.equal(settled, false);
 
-    pipes.send({ jsonrpc: "2.0", id: req.id, result: { tools: [{ name: "workspace_guide" }] } });
-    assert.deepEqual(await pending, { tools: [{ name: "workspace_guide" }] });
+    pipes.send({ jsonrpc: "2.0", id: req.id, result: { tools: [{ name: "workspace_help" }] } });
+    assert.deepEqual(await pending, { tools: [{ name: "workspace_help" }] });
   } finally {
     await client.close();
     pipes.cleanup();
