@@ -7,8 +7,8 @@ import { connectMcp } from "./mcp-client.mjs";
 export const MINIMUM_TISTY = "1.52.0";
 
 export const NAMED_TOOLS = {
-  workspace_guide: ["kind", "topic"],
-  workspace_catch_up: ["since"],
+  workspace_help: ["kind", "topic"],
+  workspace_resume: ["since"],
   workspace_read: ["task", "doc", "view", "section", "print", "version", "links"],
   workspace_search: ["query", "doc", "part_of", "folder", "list", "mode"],
   task_create: ["for", "title", "steps", "parts"],

@@ -77,11 +77,11 @@ test("verifySurface fails when a named tool is missing", () => {
 
 test("verifySurface fails when an argument is missing from a tool", () => {
   const tools = fullTools().map((tool) =>
-    tool.name === "workspace_catch_up" ? { ...tool, inputSchema: { properties: {} } } : tool,
+    tool.name === "workspace_resume" ? { ...tool, inputSchema: { properties: {} } } : tool,
   );
   assert.throws(
     () => verifySurface({ serverInfo: { name: "tisty", version: MINIMUM_TISTY }, tools, prompts: fullPrompts() }),
-    /the plugin's docs name arguments this Tisty does not take: workspace_catch_up\.since/,
+    /the plugin's docs name arguments this Tisty does not take: workspace_resume\.since/,
   );
 });
 

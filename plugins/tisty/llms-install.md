@@ -47,13 +47,17 @@ There is nothing to configure. Only if Tisty is installed somewhere unusual, add
 ## 3. Check it
 
 Restart the assistant if it was open before Tisty was installed, then list the
-server's tools. Tisty's 15 tools include `workspace_guide`, `workspace_search`,
-`workspace_read`, `task_create` and `doc_create`. Call `workspace_guide` with
+server's tools. Tisty's 15 tools include `workspace_help`, `workspace_search`,
+`workspace_read`, `task_create` and `doc_create`. Call `workspace_help` with
 `kind: "rules"`: it answers with the basics of working in Tisty. If the only
 tool is `install_tisty`, the launcher did not find Tisty: call it and pass its
 steps on to the person. If `workspace_search` is not among the tools, Tisty is
 older than 1.51.1: work with the tools it lists, and updating Tisty brings the
 15-tool surface.
+
+Since Tisty 1.59 `workspace_resume` and `workspace_help` are the names of what
+was `workspace_catch_up` and `workspace_guide`. The old names still answer, and
+point to the new ones, until Tisty 1.62; with an older Tisty, use the old names.
 
 If every call is refused, the person closed Tisty's door to assistants: they
 open it again in Settings › Agents (Assistants before Tisty 1.50), or with «Let
