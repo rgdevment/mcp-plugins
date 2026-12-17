@@ -96,12 +96,12 @@
     },
     {
       "name": "consolidate",
-      "title": "Tidy, by its old name",
-      "description": "Moved to `tidy`, which does the same pass.",
+      "title": "Put one document back in order",
+      "description": "Diagnose one document that grew by sessions, wait for my word, then fold it into a shape I can read in a minute; nothing is deleted.",
       "arguments": [
         {
-          "name": "subject",
-          "description": "A folder, a list or a subject to go over; left out, all of it, a folder or list at a time"
+          "name": "document",
+          "description": "The document to put in order; left out, ask me which"
         }
       ]
     }
@@ -117,14 +117,14 @@
   ],
   "tools": [
     {
-      "name": "workspace_catch_up",
+      "name": "workspace_resume",
       "title": "Resume workspace state and changes",
-      "description": "Call first at session start. Returns lists, folders, top tags, counts, pressing tasks, newest docs, your last open task, and changes since your last catch-up. `since` replays from a cursor, read-only.",
+      "description": "Call first in each session: where the workspace stands and what moved since your last call, and by whom. Returns lists, folders, top tags, counts, pressing tasks (overdue, today, due soon), newest docs, the open tasks this client worked on here (maybe in another session) and a `cursor`. Read-only: it changes no task or doc; it only remembers, per client, where you last looked. `since` replays what moved after an earlier `cursor`, instant or day, yours included, without the overview, and remembers nothing. Refused for a `since` that is not a cursor, an instant with its offset or a day. Open items with `workspace_read`; find others with `workspace_search`.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "since": {
-            "description": "Prior catch-up cursor: replays changes since, read-only (includes your own)",
+            "description": "Earlier `cursor`, RFC 3339 time or YYYY-MM-DD day",
             "type": "string"
           }
         },
@@ -140,48 +140,65 @@
     {
       "name": "workspace_search",
       "title": "Search tasks, documents, and taxonomy",
-      "description": "Find open or archived tasks and docs by text, source, project, folder, tag or date. Returns IDs, titles and a matching line, never bodies (open via `workspace_read`). Task filters exclude docs. `mode` is inferred; `{}` gives the taxonomy. Page with `after`.",
+      "description": "Find open or archived tasks and docs by text, source, parent, list, folder, tag, owner or dates; `due` lists what is overdue, due today or soon, by date. Returns IDs, titles and a matching line, never bodies: open one with `workspace_read`. Search before creating. Task filters but `tag` exclude docs. `{}` gives lists, folders and tags; page with `after`.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "after": {
-            "description": "Pagination offset when `total` exceeds returned count",
+            "description": "Results to skip, to page past `limit`",
             "type": "integer"
           },
           "around": {
-            "description": "Context lines each side of an in_doc match (0-10, default 1)",
+            "description": "`in_doc` context lines (0-10)",
             "type": "integer"
           },
           "by_agent": {
-            "description": "Filter tasks: true = agent-created, false = person-created",
+            "description": "true: tasks an agent created; false: those the person wrote",
             "type": "boolean"
           },
           "date_from": {
-            "description": "Tasks with date/deadline >= YYYY-MM-DD",
+            "description": "Tasks whose day or deadline is on or after it, YYYY-MM-DD",
             "type": "string"
           },
           "date_to": {
-            "description": "Tasks with date/deadline <= YYYY-MM-DD",
+            "description": "Tasks whose day or deadline is on or before it, YYYY-MM-DD",
             "type": "string"
           },
           "doc": {
-            "description": "Document ID for mode=\"in_doc\" line search with `query`",
+            "description": "With `query`: search the lines inside this doc",
+            "type": "string"
+          },
+          "due": {
+            "description": "Open tasks past due (a deadline, or a day with no deadline), due today, or a deadline within 3 days; said done ones come marked unless `said_done` is false",
+            "enum": [
+              "overdue",
+              "today",
+              "soon"
+            ],
             "type": "string"
           },
           "folder": {
-            "description": "Filter/list docs by folder name, path, or ID",
+            "description": "Docs in this folder (name, path or ID); alone, it lists them",
+            "type": "string"
+          },
+          "for": {
+            "description": "Filter tasks by owner",
+            "enum": [
+              "agent",
+              "person"
+            ],
             "type": "string"
           },
           "from_source": {
-            "description": "Filter tasks whose `source` starts with this prefix",
+            "description": "Filter tasks whose `source` starts with this, e.g. a repo URL",
             "type": "string"
           },
           "limit": {
-            "description": "Max results (default 10/max 100; project 50/100; folder 50/200)",
+            "description": "Max results: 10 by default, up to 100; parts 50, up to 100; a folder's docs 50, up to 200",
             "type": "integer"
           },
           "lines": {
-            "description": "Matching line per hit (default true; false: titles only)",
+            "description": "false: titles only, without the matching line",
             "type": "boolean"
           },
           "list": {
@@ -189,7 +206,7 @@
             "type": "string"
           },
           "mode": {
-            "description": "Inferred if omitted",
+            "description": "Inferred if left out; `taxonomy`: lists, folders, tags; `in_doc`: lines in `doc`; `project`: parts of `part_of`; `folder`: its docs, no filters",
             "enum": [
               "search",
               "source",
@@ -205,15 +222,15 @@
             "type": "string"
           },
           "query": {
-            "description": "Search terms (accents ignored; quote phrases); optional when filtering",
+            "description": "Words to find, accents ignored; quote a phrase. Optional when a filter is sent",
             "type": "string"
           },
           "said_done": {
-            "description": "Filter tasks pending human confirmation",
+            "description": "true: open tasks whose said done or not doing waits on the person; false: the rest",
             "type": "boolean"
           },
           "scope": {
-            "description": "Search scope (default \"either\")",
+            "description": "Open, archived or either (default)",
             "enum": [
               "open",
               "archive",
@@ -222,11 +239,11 @@
             "type": "string"
           },
           "source": {
-            "description": "Exact source URL/ID deduplication check (not with `query`)",
+            "description": "Exact source (URL, message ID): is a task already filed from it? Not with `query`",
             "type": "string"
           },
           "tag": {
-            "description": "Filter tasks by tag (# optional)",
+            "description": "Filter by tag, # optional; docs too",
             "type": "string"
           }
         },
@@ -242,77 +259,43 @@
     {
       "name": "workspace_read",
       "title": "Read a task, document, card, or table",
-      "description": "Read one `task` or `doc` (not both). A task comes as its index: `ref` opens one step or record, `full` all of it. Docs >12,000 chars return an outline first; pass `section`, `from`/`to`, or `chars` for slices. `view` gives cards/outlines, link graphs, highlights, tables, versions, trail, or Markdown.",
+      "description": "Read one task or doc by an ID from `workspace_search` or `workspace_resume`; it does not search. Read before you edit: writes need what it returns. `task`: its index of state, steps, records and latest notes, with their weight; `ref` opens one step, record or note, `full` adds the step pages and the trail (12,000 chars; `chars` to 40,000). `doc`: the body and its `print`; past 12,000 chars an outline, then slices by `section`, `from`/`to` or `chars`. `view`: card, links, marks, table, versions, trail or markdown. Read-only.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "chars": {
-            "description": "Char budget per chunk; returns `next` cursor",
+            "description": "Char budget: a doc part; a task's `full`, `notes: 0` or note `ref`, to 40,000",
             "type": "integer"
           },
           "cursor": {
-            "description": "A chunked read's `next` (needs `print`); on `trail`/`versions`, newest entries to skip",
+            "description": "Chunked read's `next`; trail/versions: entries to skip",
             "type": "integer"
           },
           "doc": {
-            "description": "Doc ID or task-page filename (from workspace_search)",
+            "description": "Doc ID, or a task-page file from `workspace_search`",
             "type": "string"
           },
           "fields": {
-            "description": "For `task`: subset of keys to return (`id` always included)",
+            "description": "Index keys, e.g. state, steps; the notes are `journal`, the page `document`, the records `prs`, `issues`",
             "items": {
-              "enum": [
-                "id",
-                "title",
-                "status",
-                "closed",
-                "notice",
-                "date",
-                "deadline",
-                "standing",
-                "reminders",
-                "tags",
-                "source",
-                "list",
-                "priority",
-                "by_agent",
-                "for",
-                "via",
-                "said_done",
-                "said_not_doing",
-                "part_of",
-                "parts",
-                "description",
-                "steps",
-                "state",
-                "document",
-                "journal",
-                "kept",
-                "print",
-                "up_next",
-                "important",
-                "prs",
-                "issues",
-                "said"
-              ],
               "type": "string"
             },
             "type": "array"
           },
           "from": {
-            "description": "1-based start line for doc `content`",
+            "description": "`doc`: first line to read, from 1",
             "type": "integer"
           },
           "full": {
-            "description": "For `task`: all pages and trail, far larger than the index",
+            "description": "`task`: every page and the trail at once, often several times the index",
             "type": "boolean"
           },
           "limit": {
-            "description": "For `view=\"links\"`: neighbours (default 50, max 100)",
+            "description": "links: neighbours (default 50, max 100); trail, versions: latest entries (default and max 40)",
             "type": "integer"
           },
           "links": {
-            "description": "Edge filter for `view=\"links\"` (default \"all\")",
+            "description": "With `view: \"links\"`: which neighbours (default all)",
             "enum": [
               "cite",
               "mention",
@@ -324,20 +307,30 @@
             "type": "string"
           },
           "notes": {
-            "description": "For `task`: latest notes (each clipped at 4000 chars); 0: all, whole",
+            "description": "Latest task notes; 0: all, steps' too, whole to 12,000 chars, else one line each",
             "type": "integer"
           },
+          "only": {
+            "description": "With `view: \"trail\"`: what was set right",
+            "enum": [
+              "corrections"
+            ],
+            "type": "string"
+          },
           "print": {
-            "description": "Version fingerprint; returns `unchanged: true` if unmodified",
+            "description": "Your last `print`: `unchanged` if same",
             "type": "string"
           },
           "ref": {
-            "description": "For `task`: step or record `ref` from its index: its page and a step's trail (alone on `trail`)",
+            "description": "Opens a step, record or note; a note brings its files' text",
             "type": "string"
           },
           "section": {
-            "description": "0-based heading index (`at` from card) for `content` slice or sub-outline",
-            "type": "integer"
+            "description": "Heading's `at` on the card, or its title",
+            "type": [
+              "integer",
+              "string"
+            ]
           },
           "table": {
             "anyOf": [
@@ -348,22 +341,22 @@
                 "type": "string"
               }
             ],
-            "description": "1-based table index or heading above it (omit if single table)"
+            "description": "1-based number or heading above it"
           },
           "task": {
-            "description": "Task ID",
+            "description": "Task ID, or its title if unique",
             "type": "string"
           },
           "to": {
-            "description": "1-based end line (default EOF; needs `from`)",
+            "description": "`doc`: last line, with `from`; the end if left out",
             "type": "integer"
           },
           "version": {
-            "description": "Past version ID (from `view=\"versions\"`) to read instead of the body",
+            "description": "`doc`: a past version from `view: \"versions\"`, read instead of the body",
             "type": "string"
           },
           "view": {
-            "description": "What to return (default \"content\"); \"card\" gives outline+print+links",
+            "description": "Default `content`; `card`: outline, `print` and links; `trail`: a task's history",
             "enum": [
               "content",
               "card",
@@ -387,14 +380,14 @@
       }
     },
     {
-      "name": "workspace_guide",
+      "name": "workspace_help",
       "title": "Read Tisty rules, syntax, and help",
-      "description": "Tisty's workflow rules, Markdown syntax or app help, in Markdown. Omit `topic` for the index, then fetch only the topic needed (`all` is long). Writes nothing; a `tisty-*` topic logs its name only.",
+      "description": "Read Tisty's own manual, not workspace data: workflow `rules`, `markdown` extensions or app `help`. Use it after a refusal you do not understand or before work of a kind new to this session (ideas, tables, a handoff); the server instructions hold the basics. No `topic` returns a short index; then fetch one topic or section. Static text; writes nothing; a `tisty-*` topic logs its name only.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "kind": {
-            "description": "Workflow rules, Markdown extensions, or app help",
+            "description": "Default `rules`",
             "enum": [
               "rules",
               "markdown",
@@ -403,7 +396,7 @@
             "type": "string"
           },
           "lang": {
-            "description": "Language for `markdown` and `help` (default \"en\")",
+            "description": "Language of `markdown` and `help`; the rules come in English",
             "enum": [
               "en",
               "es"
@@ -411,13 +404,10 @@
             "type": "string"
           },
           "topic": {
-            "description": "Topic or \"all\". Rules: tasks|documents|tidying|ideas; recipes: plan|catch-up|handoff|tidy; skills: tisty-* (see index)",
+            "description": "Basics, tasks, documents, tidying, ideas, `tasks/<section>`, a recipe (plan, catch-up, tidy), a `tisty-*` skill or its short name (handoff), all; help: a page",
             "type": "string"
           }
         },
-        "required": [
-          "kind"
-        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -430,28 +420,28 @@
     {
       "name": "task_create",
       "title": "Create one or more tasks",
-      "description": "Create actionable task(s); lasting reference belongs in `doc_create`. Every task requires single owner `for` (\"agent\" or \"person\"). Pass `source` to deduplicate; `parts` creates subtasks (1 level, <=32). Tagged #agent.",
+      "description": "Create a task, or up to 32 at once with `tasks`, each with one owner `for`: \"agent\" (you do and verify it) or \"person\" (only they can: pay, sign, decide). Use it for bounded work to do and close; lasting reference goes in `doc_create`, and a task that exists changes through `task_update`. `date` is the planned day (the start, with a hard `deadline`); `part_of` hangs it under an open task and `parts` adds subtasks (1 level); `repeat` and `until` repeat it from `date`. With `source` a repeat writes nothing and returns the task that exists; a title alike a dropped task's is turned away, `source` or not; `again` creates it anyway, unless the task from `source` is still open. A task is turned away, none of it written, without `title` or `for`, with a step past 100 chars, a reminder in the past or an unknown list without `new_list`; more than 32 `tasks` writes none; a past `deadline` is kept and said overdue. Returns each ID, its list (the inbox if none) and a link for the person; adds #agent to its tags.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "again": {
-            "description": "Redo a closed/dropped `source`, only when the user asks",
+            "description": "Create it even if the task from `source` is closed, dropped or erased, or a dropped one is alike",
             "type": "boolean"
           },
           "date": {
-            "description": "Planned day (YYYY-MM-DD), or start day when `deadline` is set",
+            "description": "Planned day, YYYY-MM-DD",
             "type": "string"
           },
           "deadline": {
-            "description": "Hard due date (YYYY-MM-DD)",
+            "description": "Hard due day, YYYY-MM-DD, not before `date`",
             "type": "string"
           },
           "description": {
-            "description": "Task details in Tisty Markdown (<=64,000 chars)",
+            "description": "Details, in Markdown",
             "type": "string"
           },
           "for": {
-            "description": "Required single owner: \"agent\" (you do/verify) or \"person\" (only they can)",
+            "description": "Required: \"agent\" or \"person\"",
             "enum": [
               "agent",
               "person"
@@ -459,79 +449,46 @@
             "type": "string"
           },
           "list": {
-            "description": "Existing list name (see workspace_catch_up); inbox only with a reason",
+            "description": "Name of an existing list; a part goes in its parent's list by default",
             "type": "string"
           },
+          "new_list": {
+            "description": "Create `list` when the person asked for a new list",
+            "type": "boolean"
+          },
           "part_of": {
-            "description": "Open parent task ID to attach this task as a subtask",
+            "description": "ID of the open task this becomes a part of",
             "type": "string"
           },
           "parts": {
-            "description": "Up to 32 subtasks (`for` inherits parent if omitted; 1 level only)",
+            "description": "Up to 32 subtasks, each with the task fields but `parts`; `for` defaults to the parent's",
             "items": {
-              "additionalProperties": false,
+              "description": "Also takes date, deadline, description, list, new_list, priority, remind, repeat, source, until, each as the top-level field",
               "properties": {
-                "date": {
-                  "description": "Day ISO",
-                  "type": "string"
-                },
-                "deadline": {
-                  "description": "Due ISO",
-                  "type": "string"
-                },
-                "description": {
-                  "description": "Details",
-                  "type": "string"
-                },
                 "for": {
-                  "description": "Owner",
+                  "description": "Defaults to the parent's",
                   "enum": [
                     "agent",
                     "person"
                   ],
                   "type": "string"
                 },
-                "list": {
-                  "description": "List name",
-                  "type": "string"
-                },
-                "priority": {
-                  "description": "Priority",
-                  "enum": [
-                    "do",
-                    "decide",
-                    "delegate",
-                    "minor"
-                  ],
-                  "type": "string"
-                },
-                "remind": {
-                  "description": "Ring times",
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": "array"
-                },
-                "source": {
-                  "description": "Origin ID/URL",
-                  "type": "string"
-                },
                 "steps": {
-                  "description": "Steps (<=100 chars)",
+                  "description": "<=100 chars each",
                   "items": {
                     "type": "string"
                   },
                   "type": "array"
                 },
                 "tags": {
-                  "description": "Tags",
+                  "description": "Tags to add",
                   "items": {
                     "type": "string"
                   },
                   "type": "array"
                 },
                 "title": {
-                  "description": "Title",
+                  "description": "Short name of the task",
                   "type": "string"
                 }
               },
@@ -543,7 +500,7 @@
             "type": "array"
           },
           "priority": {
-            "description": "Eisenhower priority (only if explicitly requested)",
+            "description": "Eisenhower quadrant; leave out if nobody said",
             "enum": [
               "do",
               "decide",
@@ -553,180 +510,49 @@
             "type": "string"
           },
           "remind": {
-            "description": "One-off ring times (YYYY-MM-DDTHH:MM, <=32)",
+            "description": "Future local times to ring, YYYY-MM-DD HH:MM; a day alone rings at 09:00",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
+          "repeat": {
+            "description": "`week`, `2 weeks` or `month after done`",
+            "type": "string"
+          },
           "source": {
-            "description": "Origin ID/URL for deduplication; idea name removes it from Ideas",
+            "description": "What it came from (message ID, URL); one task per source",
             "type": "string"
           },
           "steps": {
-            "description": "Checklist items (<=200 items, <=100 chars each)",
+            "description": "Checklist, in order, <=100 chars each",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "tags": {
-            "description": "Plain subject words (<=32; reuse existing tags)",
+            "description": "Tags to add; #agent is always added",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "tasks": {
-            "description": "Batch of up to 32 tasks; omit top-level fields",
+            "description": "Up to 32 tasks, each with this call's fields; nothing else goes beside it",
             "items": {
-              "additionalProperties": false,
+              "description": "Also takes again, date, deadline, description, list, new_list, part_of, parts, priority, remind, repeat, source, steps, tags, until, each as the top-level field",
               "properties": {
-                "again": {
-                  "description": "Redo closed source",
-                  "type": "boolean"
-                },
-                "date": {
-                  "description": "Day ISO",
-                  "type": "string"
-                },
-                "deadline": {
-                  "description": "Due ISO",
-                  "type": "string"
-                },
-                "description": {
-                  "description": "Details",
-                  "type": "string"
-                },
                 "for": {
-                  "description": "Owner",
+                  "description": "\"agent\" or \"person\"",
                   "enum": [
                     "agent",
                     "person"
                   ],
                   "type": "string"
                 },
-                "list": {
-                  "description": "List name",
-                  "type": "string"
-                },
-                "part_of": {
-                  "description": "Parent task ID",
-                  "type": "string"
-                },
-                "parts": {
-                  "description": "Up to 32 subtasks",
-                  "items": {
-                    "additionalProperties": false,
-                    "properties": {
-                      "date": {
-                        "description": "Day ISO",
-                        "type": "string"
-                      },
-                      "deadline": {
-                        "description": "Due ISO",
-                        "type": "string"
-                      },
-                      "description": {
-                        "description": "Details",
-                        "type": "string"
-                      },
-                      "for": {
-                        "description": "Owner",
-                        "enum": [
-                          "agent",
-                          "person"
-                        ],
-                        "type": "string"
-                      },
-                      "list": {
-                        "description": "List name",
-                        "type": "string"
-                      },
-                      "priority": {
-                        "description": "Priority",
-                        "enum": [
-                          "do",
-                          "decide",
-                          "delegate",
-                          "minor"
-                        ],
-                        "type": "string"
-                      },
-                      "remind": {
-                        "description": "Ring times",
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "source": {
-                        "description": "Origin ID/URL",
-                        "type": "string"
-                      },
-                      "steps": {
-                        "description": "Steps (<=100 chars)",
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "tags": {
-                        "description": "Tags",
-                        "items": {
-                          "type": "string"
-                        },
-                        "type": "array"
-                      },
-                      "title": {
-                        "description": "Title",
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "title"
-                    ],
-                    "type": "object"
-                  },
-                  "type": "array"
-                },
-                "priority": {
-                  "description": "Priority",
-                  "enum": [
-                    "do",
-                    "decide",
-                    "delegate",
-                    "minor"
-                  ],
-                  "type": "string"
-                },
-                "remind": {
-                  "description": "Ring times",
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": "array"
-                },
-                "source": {
-                  "description": "Origin ID/URL",
-                  "type": "string"
-                },
-                "steps": {
-                  "description": "Steps (<=100 chars)",
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": "array"
-                },
-                "tags": {
-                  "description": "Tags",
-                  "items": {
-                    "type": "string"
-                  },
-                  "type": "array"
-                },
                 "title": {
-                  "description": "Title",
+                  "description": "Short name of the task",
                   "type": "string"
                 }
               },
@@ -739,7 +565,11 @@
             "type": "array"
           },
           "title": {
-            "description": "Task title in one line (<=500 chars)",
+            "description": "Short name of the task",
+            "type": "string"
+          },
+          "until": {
+            "description": "With `repeat`: last day, YYYY-MM-DD",
             "type": "string"
           }
         },
@@ -755,52 +585,107 @@
     {
       "name": "task_update",
       "title": "Update open task metadata",
-      "description": "Change an open task's title, description, dates, reminders, list or parent. Steps/`state` via `task_edit_steps`, journal via `task_note`, done via `task_resolve`. `description` replaces whole (read first). `date`/`deadline` only on agent tasks; null clears them and `part_of`.",
+      "description": "Change an open task's title, description, dates, reminders, priority, tags, list or parent, its owner, or who leads it. Steps/`state` via `task_edit_steps`, journal via `task_note`, done via `task_resolve`. `description` replaces whole (read first). Dates, reminders, priority and tags change on any open task when asked, one already said done too, but its `title` and `description` are refused; null clears a date, `priority` or `part_of`. Returns what changed and, in `was`, what it replaced.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "add_reminders": {
-            "description": "Additional ring times (YYYY-MM-DDTHH:MM, <=32); additive only",
+            "description": "Future local times to ring, YYYY-MM-DD HH:MM; a day alone rings at 09:00",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
+          "add_tags": {
+            "description": "Tags to add, # optional",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "body": {
+            "description": "With `for`: why, for the person",
+            "type": "string"
+          },
           "date": {
-            "description": "Planned/start day (YYYY-MM-DD) or null to clear (agent tasks only)",
+            "description": "YYYY-MM-DD",
             "type": [
               "string",
               "null"
             ]
           },
           "deadline": {
-            "description": "Due date (YYYY-MM-DD) or null to clear (agent tasks only)",
+            "description": "YYYY-MM-DD",
             "type": [
               "string",
               "null"
             ]
           },
           "description": {
-            "description": "Full replacement description in Tisty Markdown (<=64,000 chars)",
+            "description": "Details in Markdown; replaces the whole description",
             "type": "string"
+          },
+          "for": {
+            "description": "person: hand this whole task to them, with `body` (some steps only: `task_edit_steps` `to_person`); agent: ask for theirs",
+            "enum": [
+              "person",
+              "agent"
+            ],
+            "type": "string"
+          },
+          "lead": {
+            "description": "true: you lead it; false: let it go",
+            "type": "boolean"
           },
           "list": {
-            "description": "Target existing list name",
+            "description": "Name of an existing list to move it to",
             "type": "string"
           },
+          "new_list": {
+            "description": "Create `list` when the person asked for a new list",
+            "type": "boolean"
+          },
           "part_of": {
-            "description": "Parent task ID (1 level) or null to detach as standalone",
+            "description": "ID of the open task it goes under; null takes it out",
             "type": [
               "string",
               "null"
             ]
           },
+          "priority": {
+            "description": "Eisenhower quadrant; null clears",
+            "enum": [
+              "do",
+              "decide",
+              "delegate",
+              "minor",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "remove_reminders": {
+            "description": "Ring times to drop, as `workspace_read` lists them",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "remove_tags": {
+            "description": "Tags to take off, # optional",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "task": {
-            "description": "Open task ID",
+            "description": "Task ID, or its title if it is the only task so named and still open",
             "type": "string"
           },
           "title": {
-            "description": "New task title (<=500 chars)",
+            "description": "New short name",
             "type": "string"
           }
         },
@@ -819,12 +704,12 @@
     {
       "name": "task_edit_steps",
       "title": "Manage task steps and state",
-      "description": "Add, tick, untick, reword, discard (with `why`), mark important, or remove/hand off steps on an open task, or set its page `state`. Metadata via `task_update`, notes via `task_note`. On `person` tasks `tick` is your word for them to confirm; `remove` + `to_person: true` hands steps to their subtask.",
+      "description": "Work an open task's checklist as you go: add, tick, untick, reword, discard, mark important, move, or remove/hand off steps, or write its page `state`. Use it for progress; the task's title, dates or owner go through `task_update`, a decision or finding through `task_note`, and ending it through `task_resolve`. Each field names the actions it goes with. On `person` tasks `tick` is your word for them to confirm. Writing `state` makes this session the task's lead. Refused, changing nothing: a closed task or one already said done; `before`/`after` or `why` on another action; rewording a ticked step; removing a step with notes, records or a page (discard it); ticking or writing `state` while another session leads it. A `tick` whose `state` cannot be written keeps its ticks. Returns the steps left and the next call.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "action": {
-            "description": "Step/state operation",
+            "description": "What to do to the steps, or `set_state` for the state alone",
             "enum": [
               "add",
               "tick",
@@ -835,47 +720,60 @@
               "discard",
               "undiscard",
               "important",
-              "unimportant"
+              "unimportant",
+              "move"
             ],
             "type": "string"
           },
+          "after": {
+            "description": "`add`/`move`: the step it goes after",
+            "type": "string"
+          },
+          "before": {
+            "description": "`add`/`move`: the step it goes before",
+            "type": "string"
+          },
+          "new": {
+            "description": "With `to_person`: make another part for the person instead of reusing theirs",
+            "type": "boolean"
+          },
           "state": {
-            "description": "Where it stands, written whole by the session leading it (<=3,000 chars; `tick`/`set_state`)",
+            "description": "`set_state`, or `tick` too: where the task stands, written on its page for the next reader",
             "type": "string"
           },
           "step": {
-            "description": "Single step ref or exact text (required for `reword`; fallback for single-step ops)",
+            "description": "One step ref or text; `reword` and `move` take it",
             "type": "string"
           },
           "steps": {
-            "description": "Step refs or exact texts, all-or-nothing (record refs too for `discard`/`important`/`unimportant`; <=100 chars each on `add`)",
+            "description": "All but `reword`, `move` and `set_state`: refs or texts as `workspace_read` shows them; `add`: new texts (<=100 chars); `important`: record refs, note IDs",
             "items": {
               "type": "string"
             },
             "type": "array"
           },
           "task": {
-            "description": "Open task ID",
+            "description": "Task ID, or its title if it is the only task so named and still open",
             "type": "string"
           },
           "text": {
-            "description": "Replacement step text for `reword` (<=100 chars)",
+            "description": "`reword`: the step's new text",
             "type": "string"
           },
           "title": {
-            "description": "Companion task title if created by `to_person`",
+            "description": "With `to_person`: the person's part by this name, made if none",
             "type": "string"
           },
           "to": {
-            "description": "Destination open task ID to transfer removed steps onto (`remove`)",
+            "description": "`remove`: ID of the open task that takes the steps",
             "type": "string"
           },
           "to_person": {
-            "description": "Hand removed steps to task's person-owned companion subtask (`remove`)",
+            "description": "`remove`: `to_person: true` hands the steps to the person's part of the top task (parts hold no parts), made once and reused after",
             "type": "boolean"
           },
           "why": {
-            "description": "For `discard` (required): why it will not be done",
+            "description": "`discard`: why it will not go on, kept on it",
             "type": "string"
           }
         },
@@ -895,12 +793,12 @@
     {
       "name": "task_note",
       "title": "Add or reword a task journal note",
-      "description": "Add a dated entry to an open task's journal (decisions, blockers, ruled-out paths; <=4,000 chars) or reword one by ID. Progress: the lead's `task_edit_steps` `state`, else `step` notes; long drafts and tables on the task page via `doc_edit`. `record` files or updates a PR, issue or pending item.",
+      "description": "Write in an open task's journal what a later reader must know: a decision, blocker, ruled-out path or fact learnt, as a dated note. Use it while working; progress goes in `state` via `task_edit_steps`, long drafts or tables on the task page via `doc_edit`, and the end of a task via `task_resolve`. `add` appends a note. With `record`, `add` also files a PR, issue or pending item, or moves one on. `reword` overwrites one of your notes in place, by its `note` ID, keeping its step and mark: the journal then shows only the new text, and the earlier wording stays in the task's trail (`workspace_read`, `view: \"trail\"`), cut at 300 chars. Refused, writing nothing: a note past 4,000 chars; a closed task, unless a `record` it has, still open, moves on; `reword` of a note the person or another client wrote, on a task already said done, or with `step`, `record` or `important`; `important` with `record`; a `replaces` naming a note already replaced, the person's, or the one proposing the end. Returns the note ID, or the record's `ref` with `record`.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "action": {
-            "description": "Append new journal note or replace existing note body",
+            "description": "`add` a new note; `reword` an existing one in place",
             "enum": [
               "add",
               "reword"
@@ -908,27 +806,31 @@
             "type": "string"
           },
           "body": {
-            "description": "Note text in Tisty Markdown (<=4,000 chars)",
+            "description": "The note, <=4,000 chars; a path or command in backticks reads back whole; with a new `record`, its first line is the title unless `record.title` is sent",
             "type": "string"
           },
+          "important": {
+            "description": "`add`: a decision, block or must-know; the task's index lists it",
+            "type": "boolean"
+          },
           "note": {
-            "description": "For `reword`: existing note ID from `workspace_read`",
+            "description": "`reword`: ID of a note you wrote through this client, from `workspace_read`",
             "type": "string"
           },
           "record": {
             "additionalProperties": false,
-            "description": "A PR, issue or pending item on the task or its `step`; body: why",
+            "description": "`add`: a PR, issue or pending item to file, or one to move on by `url` or `ref`; the note is its why",
             "properties": {
               "branch": {
-                "description": "PR branch",
+                "description": "A PR's branch; without `url`, a branch with no PR yet",
                 "type": "string"
               },
               "commit": {
-                "description": "PR head commit, full",
+                "description": "Full 40-character hash of the last commit on the PR's branch. One only on this computer is labeled so; one this computer's clone does not know is held once",
                 "type": "string"
               },
               "kind": {
-                "description": "To file one",
+                "description": "Needed to file a new one",
                 "enum": [
                   "pr",
                   "issue",
@@ -937,15 +839,15 @@
                 "type": "string"
               },
               "ref": {
-                "description": "`ref`, to update one without `url`",
+                "description": "To update one without `url`",
                 "type": "string"
               },
               "repo": {
-                "description": "PR repo `host/owner/name` without `url`",
+                "description": "`host/owner/name`, without `url`",
                 "type": "string"
               },
               "stage": {
-                "description": "`failed`/`fixed`/`merged`: PRs; `solved`: others",
+                "description": "failed, fixed, merged: PRs; solved: the rest",
                 "enum": [
                   "open",
                   "failed",
@@ -957,11 +859,11 @@
                 "type": "string"
               },
               "title": {
-                "description": "Name; resent, renames it",
+                "description": "Its name; resent with `ref` or `url`, it renames the record; met by its branch alone, it stays",
                 "type": "string"
               },
               "url": {
-                "description": "Link; resent, updates it",
+                "description": "Its PR or issue link, as `https://github.com/owner/repo/pull/123`",
                 "type": "string"
               }
             },
@@ -971,15 +873,15 @@
             "type": "object"
           },
           "replaces": {
-            "description": "For `add`: ID of prior agent note this entry supersedes (kept marked)",
+            "description": "`add`: ID of an earlier agent note this supersedes; the old one stays, read as replaced",
             "type": "string"
           },
           "step": {
-            "description": "Step `ref` or exact text the note is about",
+            "description": "`add`: ref or text of the step it is about; unless `important`, the note reads that step as begun",
             "type": "string"
           },
           "task": {
-            "description": "Open task ID",
+            "description": "Task ID, or its title if it is the only task so named and still open",
             "type": "string"
           }
         },
@@ -1000,33 +902,38 @@
     {
       "name": "task_resolve",
       "title": "Propose task completion or cancellation",
-      "description": "Mark an open task done or not-doing, or ask to reopen a closed one, for human confirmation (never closes or deletes). `done` requires all steps ticked/vouched or discarded and all agent subtasks resolved. Include verification proof in `body`; add `branch`/`pr` when shipping code. Call once.",
+      "description": "Propose how a task ends, for the person to confirm in the window. Use it once the whole task is finished (every round, your review and its fixes) or should stop; a round, review or fix still planned goes in first as steps (`task_edit_steps` `add`); a finding that does not end it goes in `task_note`, and a change to the task in `task_update`. `done` and `not_doing` file `body` as a journal note and mark the open task said done, still open until they decide; `reopen` asks them to reopen a closed task (on an open one this client marked, it takes the mark back); `withdraw` takes back a mark given through this client on this computer while the task is open, keeping `body` as a note. It never closes, deletes or reopens anything itself. Refused, writing nothing: `done` or `not_doing` while a mark already waits on it or another session leads it; `done` while a step is neither ticked nor discarded, an agent part is open, a pending item is open or a PR failed; `done` the first time local git shows a record's work unpublished, read only where Tisty knows the repo's folder on this computer (send `why` to go on; with no folder known, the answer says git was not read); `not_doing` on a repeating task; `reopen` on a repeating or dropped task, or one asked already; `withdraw` with no mark of yours. Returns its `open` state and, but on `withdraw`, a link for the person; on `done` also what is not published yet, with the git labels read.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "body": {
-            "description": "Proof (commands, commits, results), or why not doing or reopen",
+            "description": "The proof: what you did and how you know it holds, why not, or what was not met",
             "type": "string"
           },
           "branch": {
-            "description": "For `done`: git branch name (<=200 chars)",
+            "description": "`done`: branch the work is on, one line",
             "type": "string"
           },
           "outcome": {
-            "description": "Proposed resolution: completed, moot/won't-do, or reopen closed",
+            "description": "`done` the whole task finished; `not_doing` should not be done; `reopen` a closed one fell short; `withdraw` take back the mark this client gave",
             "enum": [
               "done",
               "not_doing",
-              "reopen"
+              "reopen",
+              "withdraw"
             ],
             "type": "string"
           },
           "pr": {
-            "description": "For `done`: pull request number or URL (<=200 chars)",
+            "description": "`done`: number or link of the PR where it landed",
             "type": "string"
           },
           "task": {
-            "description": "Task ID (closed for `reopen`)",
+            "description": "Task ID, or its title if it is the only task so named and still open",
+            "type": "string"
+          },
+          "why": {
+            "description": "`done`, on the second try after git showed work unpublished: why that is fine (not this task's, closed hours), <=500 chars; added to the proof",
             "type": "string"
           }
         },
@@ -1047,32 +954,32 @@
     {
       "name": "doc_create",
       "title": "Create a new document",
-      "description": "Create a new document for lasting reference (tasks use `task_create`). Search first via `workspace_search`: update existing subjects in place. First line sets title; single newlines break lines inside paragraphs. Inline `#tags` tag the doc.",
+      "description": "Create a doc for lasting reference (tasks use `task_create`); search first with `workspace_search` and update an existing subject in place. The first line is the title; `#tags` on their own line tag it; a leading `---` block sets properties. Refused if a doc shares the subject, unless `anyway`. Returns its ID, folder, `print` and a link for the person.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "anyway": {
-            "description": "Allow creating even if an existing doc shares the subject",
+            "description": "Create it even though a doc already has this subject",
             "type": "boolean"
           },
           "body": {
-            "description": "Full Markdown document; first line is title, one line per paragraph (<=64,000 chars)",
+            "description": "Whole Markdown doc, title first (<=64,000 chars)",
             "type": "string"
           },
           "folder": {
-            "description": "Existing folder name, path, or ID (omit only for Ideas sheet or by request)",
+            "description": "Folder name, path or ID; left out, it sits in no folder. Ideas go on the Ideas sheet: `doc_edit` (`append`, `doc: \"Ideas\"`)",
             "type": "string"
           },
           "lang": {
-            "description": "BCP-47 tag (e.g. `es`, `en`, `pt-BR`) for `translation_of`",
+            "description": "BCP-47 tag",
             "type": "string"
           },
           "page_of": {
-            "description": "Parent doc ID to attach as a subpage (1 level deep; inherits folder)",
+            "description": "Parent doc ID",
             "type": "string"
           },
           "translation_of": {
-            "description": "Source doc ID when creating a translated version",
+            "description": "Doc ID this translates",
             "type": "string"
           }
         },
@@ -1091,36 +998,40 @@
     {
       "name": "doc_edit",
       "title": "Edit, append, compact, or restore a doc",
-      "description": "Change or undo an existing doc or task page; tables via `doc_edit_table`, task logs via `task_note`. Prefer `patch` (`old` or `section`/`from`+`to`+`print`) over `rewrite`. `append` adds at the end, under `under`, or to assistant notes (task ID)/Diary.",
+      "description": "Change the text of an existing doc or task page. `patch` replaces one passage, by unique `old` text or by `section`/`from`+`to`; `append` adds at the end or under a heading; `rewrite` replaces the body and `compact` shortens it; `restore` undoes the last write or returns to `version`. Positional patches, rewrites and compacts need the `print` you read. Each write keeps the prior text and returns the new `print`; `echo` adds the lines around a patch or append. Not for tables (`doc_edit_table`), journal notes (`task_note`) or new docs (`doc_create`). Refused, writing nothing: a locked or put-away doc, or one whose compaction waits on the person; an `old` not found, found twice or the whole doc; a positional patch or rewrite without the `print`; a rewrite that cuts much without `even_if_shorter`; a restore over newer edits without `even_if_more`; compacting a doc the person began without `person_asked`.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "content": {
-            "description": "New text for every mode but `restore` (\"\" deletes in `patch`; <=6,000 for `digest_task_notes`)",
+            "description": "The text `patch`, `append` and `rewrite` write",
             "type": "string"
           },
           "doc": {
-            "description": "Doc ID, task-page filename, or task ID (for `append`, `digest_task_notes`, `restore`)",
+            "description": "Doc, task-page or task ID",
             "type": "string"
           },
           "echo": {
-            "description": "Return lines around the change (`patch`/`append`)",
+            "description": "Also return the lines around the change",
             "type": "boolean"
           },
           "even_if_more": {
-            "description": "For `restore`: also undo newer edits, once read",
+            "description": "To `restore`: undo newer edits too",
+            "type": "boolean"
+          },
+          "even_if_shorter": {
+            "description": "To `rewrite`: allow big cuts; to a `section` patch: drop its sub-headings",
             "type": "boolean"
           },
           "from": {
-            "description": "For `patch`: 1-based start line (requires `print`)",
+            "description": "`patch`: first line to replace, from 1",
             "type": "integer"
           },
           "keep_compaction": {
-            "description": "Confirm keeping prior compaction on user request",
+            "description": "Only once the person said here to keep a compaction that waits on them",
             "type": "boolean"
           },
           "mode": {
-            "description": "`digest_task_notes` compacts assistant notes",
+            "description": "`digest_task_notes`: replaces every assistant's notes on the task's page with `content`: read them whole first",
             "enum": [
               "patch",
               "append",
@@ -1132,31 +1043,34 @@
             "type": "string"
           },
           "old": {
-            "description": "For `patch`: unique verbatim passage to replace (not with `section`/`from`)",
+            "description": "`patch`: the exact passage to replace, found once",
             "type": "string"
           },
           "person_asked": {
-            "description": "For `compact`: the person asked, on a doc they began",
+            "description": "To `compact` a doc the person began",
             "type": "boolean"
           },
           "print": {
-            "description": "Card/read fingerprint; required for `rewrite`, `compact`, positional `patch`",
+            "description": "The `print` your last read or write returned",
             "type": "string"
           },
           "section": {
-            "description": "For `patch`: 0-based heading index from card (requires `print`)",
-            "type": "integer"
+            "description": "Heading's `at` or title; a patch replaces what is under it, sub-headings too",
+            "type": [
+              "integer",
+              "string"
+            ]
           },
           "to": {
-            "description": "For `patch`: 1-based end line (defaults to EOF; with `from` only)",
+            "description": "`patch`: last line to replace",
             "type": "integer"
           },
           "under": {
-            "description": "For `append`: exact heading text to append under",
+            "description": "`append`: heading to add under; the end if left out",
             "type": "string"
           },
           "version": {
-            "description": "For `restore`: target version ID from `workspace_read(view=\"versions\")`",
+            "description": "`restore`: one from `view: \"versions\"`",
             "type": "string"
           }
         },
@@ -1176,12 +1090,12 @@
     {
       "name": "doc_edit_table",
       "title": "Edit a document table by row/column",
-      "description": "Change one table in a doc or task page by rows and columns, never its raw Markdown. Use it for tables instead of `doc_edit`; read it first via `workspace_read(view=\"table\")`. Returns its columns, rows, cells breaking a column type, and new `print`.",
+      "description": "Change one table in a doc or task page by cell, row or column, never its raw Markdown: the safe way to write a table (`doc_edit` is for prose): set a cell, add or remove a row, sort, or add, rename, retype or remove a column; each field names the actions it goes with. Read it first (`workspace_read`, `view: \"table\"`). Returns columns, rows, off-type cells and the new `print`; undo with `doc_edit` `restore`.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "action": {
-            "description": "Table write operation",
+            "description": "The one change to make, as the tool lists them",
             "enum": [
               "set",
               "add_row",
@@ -1203,19 +1117,23 @@
                 "type": "string"
               }
             ],
-            "description": "1-based index or header (`set`, `sort` and column actions)"
+            "description": "`set`, `sort` and the column actions but `add_column`: 1-based number or header"
           },
           "doc": {
-            "description": "Document ID or task-page filename",
+            "description": "Doc or task-page ID",
             "type": "string"
           },
           "down": {
-            "description": "For `sort`: true sorts descending",
+            "description": "`sort`: true for descending",
             "type": "boolean"
           },
           "keep_compaction": {
-            "description": "Confirm keeping prior compaction on user request",
+            "description": "Only once the person said here to keep a compaction that waits on them",
             "type": "boolean"
+          },
+          "print": {
+            "description": "The `print` you read: if the doc changed since, nothing is written",
+            "type": "string"
           },
           "row": {
             "anyOf": [
@@ -1226,7 +1144,7 @@
                 "type": "string"
               }
             ],
-            "description": "For `set`/`remove_row`: 1-based row number or first-cell text"
+            "description": "`set`/`remove_row`: 1-based number or first-cell text"
           },
           "table": {
             "anyOf": [
@@ -1237,18 +1155,18 @@
                 "type": "string"
               }
             ],
-            "description": "1-based table index or heading above it (omit if single table)"
+            "description": "1-based number or heading above it"
           },
           "title": {
-            "description": "For `rename_column`/`add_column`: column title",
+            "description": "`add_column`/`rename_column`: the column's (new) title",
             "type": "string"
           },
           "type": {
-            "description": "For `set_type`/`add_column`: type syntax e.g. `number`, `money USD sum`, `date`, `check`",
+            "description": "`add_column`/`set_type`: column type, e.g. `number` or `money USD sum`",
             "type": "string"
           },
           "value": {
-            "description": "For `set`: cell value (\"\" clears)",
+            "description": "`set`: the cell's new text",
             "type": "string"
           },
           "values": {
@@ -1259,7 +1177,7 @@
                 "boolean"
               ]
             },
-            "description": "For `add_row`: map of column title to cell value",
+            "description": "`add_row`: column title to value",
             "type": "object"
           }
         },
@@ -1279,14 +1197,16 @@
     {
       "name": "doc_organize",
       "title": "Organize folders, pages, and translations",
-      "description": "Arrange docs: create/restyle folders (<=6 deep, <=64), file docs, attach/detach/reorder subpages (1 level), link/unlink translations. Deletes nothing. Text via `doc_edit`; archive/flag via `doc_annotate`.",
+      "description": "Arrange where docs live without touching their text; deletes nothing: create, rename or move folders (<=6 deep), file docs in a folder or out of any, add, remove or reorder a doc's pages (1 level), and link or unlink translations; each field names the actions it goes with. Repeating one changes nothing. Text: `doc_edit`; archive or flag: `doc_annotate`. Returns where each now sits.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "action": {
-            "description": "Library organization operation",
+            "description": "The one arrangement to make, as the tool lists them",
             "enum": [
               "create_folder",
+              "rename_folder",
+              "move_folder",
               "file",
               "add_page",
               "remove_page",
@@ -1297,15 +1217,15 @@
             "type": "string"
           },
           "after": {
-            "description": "For `add_page`: right after this sibling page ID",
+            "description": "`add_page`: the page it goes after",
             "type": "string"
           },
           "before": {
-            "description": "For `add_page`: right before this sibling page ID",
+            "description": "`add_page`: the page it goes before",
             "type": "string"
           },
           "color": {
-            "description": "For `create_folder`: folder color",
+            "description": "`create_folder`: its color",
             "enum": [
               "red",
               "orange",
@@ -1322,43 +1242,41 @@
             "type": "string"
           },
           "docs": {
-            "description": "Document ID(s); one for translations or a positioned `add_page`",
+            "description": "Doc IDs to `file`, `add_page` or `remove_page`; one for a translation",
             "items": {
               "type": "string"
             },
-            "minItems": 1,
             "type": "array"
           },
           "folder": {
-            "description": "For `file`: destination folder (omit to unfile); for `create_folder`: parent folder",
+            "description": "Name, path or ID: the parent of `create_folder`, the one renamed, where `move_folder` goes (\"\" for the top) or `file` puts docs",
             "type": "string"
           },
           "icon": {
-            "description": "For `create_folder`: single emoji or icon name",
+            "description": "`create_folder`: emoji or icon name",
             "type": "string"
           },
           "lang": {
-            "description": "For `link_translation`: BCP-47 tag of `docs[0]` if missing from frontmatter",
+            "description": "`link_translation`: the translation's BCP-47 tag",
             "type": "string"
           },
           "name": {
-            "description": "For `create_folder`: folder name (<=40 chars)",
+            "description": "`create_folder`/`rename_folder`: the (new) name; `move_folder`: the folder that moves",
             "type": "string"
           },
           "order": {
-            "description": "For `reorder_pages`: >=2 page IDs of `parent` in new reading order",
+            "description": "`reorder_pages`: every page of `parent`, in the new order",
             "items": {
               "type": "string"
             },
-            "minItems": 2,
             "type": "array"
           },
           "parent": {
-            "description": "Parent doc ID (`add_page`, `reorder_pages`) or primary doc (`link_translation`)",
+            "description": "Pages and translations: the parent doc ID, or a translation's primary",
             "type": "string"
           },
           "position": {
-            "description": "For `add_page`: first or last among pages",
+            "description": "`add_page`: first or last",
             "enum": [
               "first",
               "last"
@@ -1381,46 +1299,46 @@
     {
       "name": "doc_annotate",
       "title": "Archive, flag, or summarize documents",
-      "description": "Manage non-content document status: `archive`/`unarchive` when user requests, `flag` obsolete/duplicate docs or ideas (`sheet#heading`) for user deletion (never delete directly), or `summarize` with an agent-only gist after reading.",
+      "description": "Set a doc's status, never its text. `archive`/`unarchive` when the person asks. `flag` asks the person to delete a doc or an idea (`sheet#heading`), the only removal path for agents: needs `reason` and `body`, plus `instead` for duplicate_of, moved or superseded; `unflag` lifts an agent's flag. `summarize` keeps an agent-only `summary` and `notes`. Several `docs` per call; nothing is deleted. Text: `doc_edit`; folders: `doc_organize`.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "action": {
-            "description": "Status/metadata operation",
+            "description": "`archive`/`unarchive` when asked; `flag` asks the person to delete, `unflag` lifts your flag; `summarize` keeps agent notes",
             "enum": [
               "archive",
               "unarchive",
               "flag",
+              "unflag",
               "summarize"
             ],
             "type": "string"
           },
           "body": {
-            "description": "For `flag`: explanation in the person's language",
+            "description": "`flag`: what makes it old and how you know, in the person's language",
             "type": "string"
           },
           "docs": {
-            "description": "Document ID(s), or `sheet#heading` idea IDs for `flag`",
+            "description": "Doc IDs, or `sheet#heading` for an idea; one for `summarize`",
             "items": {
               "type": "string"
             },
-            "minItems": 1,
             "type": "array"
           },
           "folder": {
-            "description": "For `archive`/`unarchive`: optionally file into this folder",
+            "description": "`archive`/`unarchive`: also file it in this folder",
             "type": "string"
           },
           "instead": {
-            "description": "Replacement doc/task ID (required for `duplicate_of`, `moved`, `superseded`)",
+            "description": "`flag`: the doc that holds it now",
             "type": "string"
           },
           "notes": {
-            "description": "For `summarize`: agent navigation/staleness notes (<=4,000 chars)",
+            "description": "`summarize`: what the next agent should know about it",
             "type": "string"
           },
           "reason": {
-            "description": "For `flag`: why it is flagged",
+            "description": "`flag`: why it should go",
             "enum": [
               "duplicate_of",
               "moved",
@@ -1432,7 +1350,7 @@
             "type": "string"
           },
           "summary": {
-            "description": "For `summarize`: concise doc purpose (<=2,000 chars)",
+            "description": "`summarize`: what the doc says, <=2,000 chars",
             "type": "string"
           }
         },
@@ -1452,12 +1370,12 @@
     {
       "name": "file_transfer",
       "title": "Attach, import, or export local files",
-      "description": "Transfer files between permitted local dirs (Downloads, Documents, Pictures, Desktop, temp) and Tisty. `attach` copies into task journal or doc end (<=650 MB); `import_doc` imports `.md` (or restores exported task page); `export_doc` copies doc + attachments to folder.",
+      "description": "Copy files between Tisty and this computer: the only tool for local paths, and only under Downloads, Documents, Pictures, Desktop or temp. Use it when a file on disk is the source or the target; text you already hold goes in with `doc_create` or `doc_edit`. `attach` copies any file (<=650 MB) onto an open task's journal, as a note, or onto a doc's end. `import_doc` makes a doc from one `.md` file and the local files it links (title: `title`, else its heading, else the file name); an exported task page instead replaces its task's page. `export_doc` copies a doc, its pages and files, or a `task`'s page and the files on its notes, into a new subfolder of `path` named after it, and changes nothing in Tisty. Refused, writing nothing: a path outside those folders or missing; `attach` with both or neither of `task` and `doc`, on a closed task, a locked or put-away doc, or a file whose bytes belie its extension; `import_doc` of a file that is not UTF-8 markdown or is too long, or whose subject a doc already has, unless `anyway`; `export_doc` into a folder that already holds that subfolder. Returns what went where: the note or doc, the file's label, or the folder written.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "action": {
-            "description": "Transfer direction/type",
+            "description": "`attach` a file to a task or doc; `import_doc` a .md; `export_doc` a doc or task into a folder",
             "enum": [
               "attach",
               "import_doc",
@@ -1466,35 +1384,35 @@
             "type": "string"
           },
           "anyway": {
-            "description": "For `import_doc`: allow import despite subject overlap",
+            "description": "`import_doc`: import even if a doc has the subject",
             "type": "boolean"
           },
           "doc": {
-            "description": "Target doc ID (for `attach` or `export_doc`)",
+            "description": "`attach`: doc whose end keeps the file; `export_doc`: the doc to copy out",
             "type": "string"
           },
           "folder": {
-            "description": "For `import_doc`: destination folder name, path, or ID",
+            "description": "`import_doc`: folder the new doc goes in",
             "type": "string"
           },
           "label": {
-            "description": "For `attach`: display label (<=200 chars; defaults to filename)",
+            "description": "`attach`: the name it shows; the file name if left out",
             "type": "string"
           },
           "page_of": {
-            "description": "For `import_doc`: parent doc ID to attach as subpage",
+            "description": "`import_doc`: parent doc ID, to make it one of its pages",
             "type": "string"
           },
           "path": {
-            "description": "Source file path (`attach`/`import_doc`) or destination directory (`export_doc`)",
+            "description": "Absolute path: the file to attach or import, or the folder to export into",
             "type": "string"
           },
           "task": {
-            "description": "For `attach`: open task ID (or `doc`, not both)",
+            "description": "`attach`: task ID whose journal keeps the file; `export_doc`: task to copy out",
             "type": "string"
           },
           "title": {
-            "description": "For `import_doc`: override title if first line is not a heading (<=500 chars)",
+            "description": "`import_doc`: the new doc's title, over the file's heading",
             "type": "string"
           }
         },
@@ -1508,13 +1426,13 @@
         "readOnlyHint": false,
         "destructiveHint": true,
         "idempotentHint": false,
-        "openWorldHint": false
+        "openWorldHint": true
       }
     }
   ],
-  "version": "1.58.0",
+  "version": "1.59.0",
   "category": "productivity",
-  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.58.0/assets/icons/tisty-512.png",
+  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.59.0/assets/icons/tisty-512.png",
   "tags": [
     "memory",
     "agent-memory",

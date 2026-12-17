@@ -1,7 +1,7 @@
 {
   "schemaVersion": "guard.mcp-server-contribution.v1",
   "id": "mcp.tisty",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": "Tisty",
   "description": "Local Markdown working memory for tasks, documents, and journal notes over stdio, with no account or network. Read tools (workspace_catch_up, workspace_search, workspace_read, workspace_guide) inherit Guard's handling. Task and document writes require review; file_transfer crosses workspace paths on disk and defaults to block. Unlisted tools require review. Off until you turn it on.",
   "trustClass": "external",
@@ -30,10 +30,8 @@
     "external-filesystem-write"
   ],
   "tools": [
-    { "name": "workspace_catch_up", "state": "inherit" },
     { "name": "workspace_search", "state": "inherit" },
     { "name": "workspace_read", "state": "inherit" },
-    { "name": "workspace_guide", "state": "inherit" },
     { "name": "task_create", "state": "review" },
     { "name": "task_update", "state": "review" },
     { "name": "task_edit_steps", "state": "review" },
@@ -45,6 +43,8 @@
     { "name": "doc_organize", "state": "review" },
     { "name": "doc_annotate", "state": "review" },
     { "name": "file_transfer", "state": "block" },
+    { "name": "workspace_resume", "state": "review" },
+    { "name": "workspace_help", "state": "review" },
     { "name": "other", "state": "review" }
   ],
   "referenceUrls": [
