@@ -3,7 +3,7 @@
 [![M8ven Score](https://m8ven.ai/badge/mcp/rgdevment-mcp-plugins-2laaew?v=06dbce625c1e078795aefb9f9b4894b7&variant=verified)](https://m8ven.ai/mcp/rgdevment-mcp-plugins-2laaew?s=readme)
 
 Plugins that connect assistants to apps by
-[rgdevment](https://github.com/rgdevment). Each plugin brings an app's MCP
+[rgment-dev](https://github.com/rgment-dev). Each plugin brings an app's MCP
 server; the app itself writes the skills that teach the assistant how to work
 with it. The apps run on your own computer; the plugins only tell your
 assistant how to reach them.
@@ -13,20 +13,20 @@ assistant how to reach them.
 **Claude Code**, in one step:
 
 ```console
-/plugin install tisty --marketplace rgdevment/mcp-plugins
+/plugin install tisty --marketplace rgment-dev/mcp-plugins
 ```
 
 Or add the marketplace first and install from it:
 
 ```console
-/plugin marketplace add rgdevment/mcp-plugins
+/plugin marketplace add rgment-dev/mcp-plugins
 /plugin install tisty@rgdevment
 ```
 
 **Gemini CLI**:
 
 ```console
-gemini extensions install https://github.com/rgdevment/mcp-plugins
+gemini extensions install https://github.com/rgment-dev/mcp-plugins
 ```
 
 **Cursor**: install from the [Cursor
@@ -72,7 +72,7 @@ launcher from npm: `npx -y tisty-mcp`. More in the [plugin's readme](plugins/tis
 | Install Tisty | |
 | --- | --- |
 | Windows | [Microsoft Store](https://apps.microsoft.com/detail/9PGVWXD8X93N) or `winget install rgdevment.Tisty` |
-| macOS | `brew tap rgdevment/tap && brew trust rgdevment/tap && brew install --cask tisty` |
+| macOS | `brew tap rgment-dev/tap && brew trust rgment-dev/tap && brew install --cask rgment-dev/tap/tisty` |
 | Every way | [Installation guide](https://www.tisty.app/docs/installation/) |
 
 If your assistant does not see Tisty's tools, restart it after installing Tisty.
@@ -89,8 +89,8 @@ both, so the assistant does not run Tisty's server twice.
 | Writing in Tisty | <https://markdown.tisty.app> |
 | Privacy | <https://www.tisty.app/privacy/> |
 | Official MCP Registry | [`io.github.rgdevment/tisty`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.rgdevment%2Ftisty/versions/latest) |
-| Source | <https://github.com/rgdevment/Tisty> |
-| Issues | <https://github.com/rgdevment/Tisty/issues> |
+| Source | <https://github.com/rgment-dev/Tisty> |
+| Issues | <https://github.com/rgment-dev/Tisty/issues> |
 
 ## Layout
 

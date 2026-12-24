@@ -13,7 +13,7 @@ network connection and keeps nothing.
 - **GitHub Security Advisory**: the *Security* tab, *Report a vulnerability*.
 
 A problem in an app itself, such as Tisty, follows that app's own policy:
-[Tisty's](https://github.com/rgdevment/Tisty/blob/main/SECURITY.md).
+[Tisty's](https://github.com/rgment-dev/Tisty/blob/main/SECURITY.md).
 
 You will get an acknowledgement within 48 hours, and credit in the release
 notes unless you prefer otherwise.

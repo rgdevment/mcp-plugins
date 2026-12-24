@@ -1,8 +1,8 @@
 {
   "name": "tisty-mcp",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "Starts the MCP server of the Tisty app installed on this computer. Shared working memory for you and your AI agent: notes, documents and tasks in local Markdown, with ideas too. It works without an agent too, the traditional way.",
-  "mcpName": "io.github.rgdevment/tisty",
+  "mcpName": "io.github.rgment-dev/tisty",
   "type": "module",
   "bin": {
     "tisty-mcp": "server/tisty.mjs"
@@ -45,10 +45,10 @@
   "homepage": "https://www.tisty.app/docs/agents-and-mcp/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rgdevment/mcp-plugins.git",
+    "url": "git+https://github.com/rgment-dev/mcp-plugins.git",
     "directory": "plugins/tisty"
   },
-  "bugs": "https://github.com/rgdevment/mcp-plugins/issues",
+  "bugs": "https://github.com/rgment-dev/mcp-plugins/issues",
   "license": "Apache-2.0",
   "author": "rgdevment"
 }

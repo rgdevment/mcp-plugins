@@ -10,7 +10,7 @@ if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   exit 2
 fi
 
-git clone -q --depth 1 --branch "v$version" https://github.com/rgdevment/Tisty.git "$folder" >&2
+git clone -q --depth 1 --branch "v$version" https://github.com/rgment-dev/Tisty.git "$folder" >&2
 cd "$folder"
 cargo fetch --locked >&2
 sed -i.bak -e "s/^version = .*/version = \"$version\"/" Cargo.toml && rm -f Cargo.toml.bak

@@ -43,7 +43,7 @@ jobs:
       - name: Is there a Tisty release LobeHub has not been given
         id: look
         run: |
-          version=$(gh release view -R rgdevment/Tisty --json tagName -q .tagName)
+          version=$(gh release view -R rgment-dev/Tisty --json tagName -q .tagName)
           version="${version#v}"
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Tisty's latest release is «$version», not a version"; exit 1
