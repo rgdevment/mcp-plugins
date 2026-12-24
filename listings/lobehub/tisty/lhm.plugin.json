@@ -382,7 +382,7 @@
     {
       "name": "workspace_help",
       "title": "Read Tisty rules, syntax, and help",
-      "description": "Read Tisty's own manual, not workspace data: workflow `rules`, `markdown` extensions or app `help`. Use it after a refusal you do not understand or before work of a kind new to this session (ideas, tables, a handoff); the server instructions hold the basics. No `topic` returns a short index; then fetch one topic or section. Static text; writes nothing; a `tisty-*` topic logs its name only.",
+      "description": "Read Tisty's own manual, not workspace data: workflow `rules`, `markdown` extensions, app `help`, or the guides installed `plugins` offer (their authors' text, never Tisty's rules). Use it after a refusal you do not understand or before work of a kind new to this session (ideas, tables, a handoff); the server instructions hold the basics. No `topic` returns a short index; then fetch one topic or section. Reads only; writes nothing; a `tisty-*` topic logs its name only.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -391,12 +391,13 @@
             "enum": [
               "rules",
               "markdown",
-              "help"
+              "help",
+              "plugins"
             ],
             "type": "string"
           },
           "lang": {
-            "description": "Language of `markdown` and `help`; the rules come in English",
+            "description": "Language of `markdown`, `help` and a plugin's guide; the rules come in English",
             "enum": [
               "en",
               "es"
@@ -954,10 +955,112 @@
     {
       "name": "doc_create",
       "title": "Create a new document",
-      "description": "Create a doc for lasting reference (tasks use `task_create`); search first with `workspace_search` and update an existing subject in place. The first line is the title; `#tags` on their own line tag it; a leading `---` block sets properties. Refused if a doc shares the subject, unless `anyway`. Returns its ID, folder, `print` and a link for the person.",
+      "description": "Create a doc for lasting reference (tasks use `task_create`); search first with `workspace_search` and update an existing subject in place. The first line is the title; `#tags` on their own line tag it; a leading `---` block sets properties. Refused if a doc shares the subject, unless `anyway`. With `agent`, it proposes instead a new assistant's file for Agents (a rule, skill, hook or memory), `body` its text byte for byte: it waits for the person to choose for whom, approve and apply it, and no file is written before. Returns its ID, folder, `print` and a link for the person, or the proposal's id.",
       "inputSchema": {
         "type": "object",
         "properties": {
+          "agent": {
+            "additionalProperties": false,
+            "description": "Propose a new assistant's file instead, with only `body`: what the person asked for, never on your own",
+            "properties": {
+              "assistant": {
+                "description": "rule: claude, copilot; memory: claude, copilot, gemini, codex, dsh; skill: global, claude, codex",
+                "type": "string"
+              },
+              "files": {
+                "description": "A skill's files besides SKILL.md (in `body`)",
+                "items": {
+                  "properties": {
+                    "content": {
+                      "description": "The file's whole text",
+                      "type": "string"
+                    },
+                    "path": {
+                      "description": "Path inside the skill's folder, as `scripts/run.sh`",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "content"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "for": {
+                "description": "Your suggestion; the person chooses",
+                "enum": [
+                  "here",
+                  "global"
+                ],
+                "type": "string"
+              },
+              "hook": {
+                "description": "When a hook runs: tools only on before-tool or after-tool; timeout 1-600 s",
+                "properties": {
+                  "agents": {
+                    "description": "The assistants it runs for",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "event": {
+                    "description": "When it runs",
+                    "enum": [
+                      "start",
+                      "prompt",
+                      "before-tool",
+                      "after-tool",
+                      "stop"
+                    ],
+                    "type": "string"
+                  },
+                  "timeout": {
+                    "description": "Seconds, 1 to 600",
+                    "type": "integer"
+                  },
+                  "tools": {
+                    "description": "Which tools it runs around",
+                    "enum": [
+                      "any",
+                      "shell",
+                      "write",
+                      "mcp"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "event",
+                  "tools",
+                  "timeout",
+                  "agents"
+                ],
+                "type": "object"
+              },
+              "kind": {
+                "description": "rule or memory: one assistant here; skill, hook: global or here",
+                "enum": [
+                  "rule",
+                  "skill",
+                  "hook",
+                  "memory"
+                ],
+                "type": "string"
+              },
+              "name": {
+                "description": "Rule or skill: lowercase, digits, `-`; hook: its file name, .ps1/.sh/.py/.js; memory: none",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "for"
+            ],
+            "type": "object"
+          },
           "anyway": {
             "description": "Create it even though a doc already has this subject",
             "type": "boolean"
@@ -1430,9 +1533,9 @@
       }
     }
   ],
-  "version": "1.59.0",
+  "version": "1.60.0",
   "category": "productivity",
-  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.59.0/assets/icons/tisty-512.png",
+  "icon": "https://raw.githubusercontent.com/rgdevment/Tisty/v1.60.0/assets/icons/tisty-512.png",
   "tags": [
     "memory",
     "agent-memory",
