@@ -40,7 +40,8 @@ its own, and Settings › Agents closes it. The plugin finds it by itself: the
 Microsoft Store copy, the Windows installer's, `/Applications` on a Mac,
 Homebrew or your PATH, and uses the newest when there are several. It talks to
 the app's own MCP server, so what your assistant writes always matches the
-version of your data. Nothing leaves your computer.
+version of your data. This link makes no network calls of its own; what your
+assistant reads goes to the service it uses.
 
 | Install Tisty | |
 | --- | --- |
