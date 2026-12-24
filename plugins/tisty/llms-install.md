@@ -18,9 +18,9 @@ one of these, then open it once:
 - macOS, with Homebrew:
 
   ```sh
-  brew tap rgdevment/tap
-  brew trust rgdevment/tap
-  brew install --cask tisty
+  brew tap rgment-dev/tap
+  brew trust rgment-dev/tap
+  brew install --cask rgment-dev/tap/tisty
   ```
 
 - Every other way: [installation guide](https://www.tisty.app/docs/installation/)

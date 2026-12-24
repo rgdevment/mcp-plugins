@@ -35,7 +35,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(gh release view -R rgdevment/Tisty --json tagName -q .tagName)
+          version=$(gh release view -R rgment-dev/Tisty --json tagName -q .tagName)
           built=$(scripts/build-tisty.sh "${version#v}")
           echo "tisty=$built" >> "$GITHUB_OUTPUT"
       - name: The tools the plugin's docs name are there
@@ -59,5 +59,5 @@ jobs:
           node-version: 24
       - name: Tisty's MCP Registry entry says what listings/tisty.json says
         run: |
-          curl -fsSL https://raw.githubusercontent.com/rgdevment/Tisty/main/server.json -o "$RUNNER_TEMP/server.json"
+          curl -fsSL https://raw.githubusercontent.com/rgment-dev/Tisty/main/server.json -o "$RUNNER_TEMP/server.json"
           node scripts/listing.mjs --registry "$RUNNER_TEMP/server.json"

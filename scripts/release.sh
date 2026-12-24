@@ -27,7 +27,7 @@ git show "origin/main:$listing/lhm.plugin.json" > "$work/lhm.plugin.json"
 merged=$(node -p "require(process.argv[1]).version" "$work/lhm.plugin.json")
 if [ "$merged" != "$version" ]; then
   echo "main lists Tisty $merged on LobeHub, not $version. Refresh it and merge that pull request first:" >&2
-  echo "  gh workflow run lobehub.yml -R rgdevment/mcp-plugins" >&2
+  echo "  gh workflow run lobehub.yml -R rgment-dev/mcp-plugins" >&2
   exit 1
 fi
 

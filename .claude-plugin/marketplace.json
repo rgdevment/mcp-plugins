@@ -3,7 +3,7 @@
   "description": "Plugins that connect assistants to apps by rgdevment",
   "owner": {
     "name": "rgdevment",
-    "url": "https://github.com/rgdevment"
+    "url": "https://github.com/rgment-dev"
   },
   "plugins": [
     {

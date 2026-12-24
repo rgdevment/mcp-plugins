@@ -1,14 +1,14 @@
 {
   "name": "tisty",
   "displayName": "Tisty",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "Shared working memory for you and your AI agent: notes, documents and tasks in local Markdown, with task steps, a dated journal and an Ideas sheet. Your agent picks up where it left off and reads a section at a time, where you can follow and audit it. It works without an agent too, the traditional way: your notes, documents and tasks, by hand and at your own pace.",
   "author": {
     "name": "rgdevment",
-    "url": "https://github.com/rgdevment"
+    "url": "https://github.com/rgment-dev"
   },
   "homepage": "https://www.tisty.app/docs/agents-and-mcp/",
-  "repository": "https://github.com/rgdevment/mcp-plugins",
+  "repository": "https://github.com/rgment-dev/mcp-plugins",
   "license": "Apache-2.0",
   "keywords": [
     "memory",
@@ -34,7 +34,7 @@
   ],
   "icon": "./assets/logo.png",
   "documentationUrl": "https://www.tisty.app/docs/agents-and-mcp/",
-  "supportUrl": "https://github.com/rgdevment/mcp-plugins/issues",
+  "supportUrl": "https://github.com/rgment-dev/mcp-plugins/issues",
   "privacyPolicyUrl": "https://www.tisty.app/privacy/",
   "termsOfServiceUrl": "https://www.tisty.app/terms/"
 }

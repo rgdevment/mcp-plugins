@@ -9,7 +9,7 @@
   "publisher": {
     "id": "io.github.rgdevment",
     "displayName": "rgdevment",
-    "url": "https://github.com/rgdevment"
+    "url": "https://github.com/rgment-dev"
   },
   "icon": {
     "kind": "react-icon",
@@ -50,8 +50,8 @@
   "referenceUrls": [
     "https://www.tisty.app",
     "https://www.tisty.app/docs/agents-and-mcp/",
-    "https://github.com/rgdevment/Tisty",
-    "https://github.com/rgdevment/mcp-plugins",
+    "https://github.com/rgment-dev/Tisty",
+    "https://github.com/rgment-dev/mcp-plugins",
     "https://www.npmjs.com/package/tisty-mcp"
   ],
   "saferAlternatives": [
